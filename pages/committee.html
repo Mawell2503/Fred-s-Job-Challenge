@@ -13,6 +13,8 @@
                      B#3 the evidence, B#4 fit & red flags, the chat (feed.json), the race (all 10)
            finished  Gaston's recommendation, the funnel, the top 5, who changed their mind, what is unresolved
            replay    the finished debate played back from the feed, at 1x / 3x / 10x
+         B#2-B#4 are buttons next to B#1 that open their card over a blurred page; while the debate runs
+         (live or replay) the three cards sit next to B#1, the one the last step changed in orange.
          Everything on screen is drawn from the feed (each line carries cid / score / from / to / arg) plus
          live.json (each finalist's facts: name, Nina's checks, Victor's timeline, what is missing). -->
     <style>
@@ -116,6 +118,35 @@
         .blocks { flex: 999 1 640px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; align-content: start; }
         .block { display: flex; flex-direction: column; gap: 12px; }
         .bhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .bhead-r { display: inline-flex; align-items: center; gap: 10px; }
+
+        /* B#2-B#4: a button next to B#1, and a card. While the debate runs (live or replay) the cards sit
+           next to B#1 with no blur, the one the last step changed in orange; a click on a button opens its
+           card on its own, over a blurred page. Same <dialog>, shown with show() or showModal(). */
+        .side { display: flex; flex-direction: column; gap: 12px; }
+        .blocks.run .side { display: contents; }          /* running: the cards join B#1's grid, two by two */
+        .bcell { display: flex; flex-direction: column; min-width: 0; }
+        .bcell > dialog[open]:not(:modal) { flex: 1; }
+        .btoggle {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 64px;
+            padding: 14px 18px; border-radius: 18px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+            font: inherit; text-align: left; cursor: pointer;
+        }
+        .btoggle:hover { border-color: var(--line-strong); background: var(--soft); }
+        .btoggle .bopen { flex: none; color: var(--faint); }
+        .btoggle .bsum { margin-left: auto; font-size: 12px; font-weight: 700; }
+        dialog.bcard { position: static; inset: auto; margin: 0; width: auto; max-width: none; max-height: none; color: var(--ink); }
+        dialog.bcard:not([open]) { display: none; }
+        dialog.bcard:modal {
+            position: fixed; inset: 0; margin: auto; width: min(620px, calc(100vw - 32px)); max-height: calc(100vh - 48px);
+            overflow: auto; padding: 24px; border: 0; border-radius: 22px; box-shadow: 0 30px 80px rgba(0, 0, 0, .25);
+        }
+        dialog.bcard::backdrop { background: rgba(42, 36, 32, .5); backdrop-filter: blur(3px); }
+        dialog.bcard { transition: border-color .3s ease, box-shadow .3s ease, background-color .3s ease; }
+        dialog.bcard.hot { border-color: var(--accent-strong); background: #FFFBF4; box-shadow: 0 0 0 3px rgba(232, 150, 30, .18); }
+        dialog.bcard.hot .bhead .label { color: var(--accent-ink); }
+        .bx { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+        .bx:hover { background: var(--soft); }
         .bigname { font-size: 26px; font-weight: 800; letter-spacing: -.01em; line-height: 1.15; }
         .links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; }
         .links a, .links button {
@@ -384,33 +415,51 @@
                         <div class="next" id="b1-next"></div>
                     </section>
 
-                    <section class="card block" aria-labelledby="b2-l">
-                        <div class="bhead"><span class="label" id="b2-l">B#2 · Where the room stands</span><span class="small">0 ··· 10</span></div>
-                        <div id="b2-rows" style="display:flex;flex-direction:column;gap:14px"></div>
-                        <div class="small" id="b2-mark" hidden style="display:flex;align-items:center;gap:6px"><span style="width:2px;height:12px;background:var(--ink)"></span><span id="b2-mark-t"></span></div>
-                        <div class="tiles">
-                            <div><small>Committee</small><b id="b2-avg">–</b></div>
-                            <div><small>Spread</small><b id="b2-spread">–</b></div>
-                            <div id="b2-rank-box"><small>Rank now</small><b id="b2-rank">–</b></div>
+                    <!-- B#2-B#4: each a button and a card in the same place -->
+                    <div class="side" id="side">
+                        <div class="bcell">
+                            <button type="button" class="btoggle" data-card="b2" aria-haspopup="dialog">
+                                <span class="label">B#2 · Where the room stands</span><span class="small bsum">0 ··· 10</span><svg class="bopen" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg>
+                            </button>
+                            <dialog class="card block bcard" id="card-b2" aria-labelledby="b2-l">
+                                <div class="bhead"><span class="label" id="b2-l">B#2 · Where the room stands</span><span class="bhead-r"><span class="small">0 ··· 10</span><button type="button" class="bx" data-close aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></span></div>
+                                <div id="b2-rows" style="display:flex;flex-direction:column;gap:14px"></div>
+                                <div class="small" id="b2-mark" hidden style="display:flex;align-items:center;gap:6px"><span style="width:2px;height:12px;background:var(--ink)"></span><span id="b2-mark-t"></span></div>
+                                <div class="tiles">
+                                    <div><small>Committee</small><b id="b2-avg">–</b></div>
+                                    <div><small>Spread</small><b id="b2-spread">–</b></div>
+                                    <div id="b2-rank-box"><small>Rank now</small><b id="b2-rank">–</b></div>
+                                </div>
+                                <p class="small" id="b2-cut" style="margin:0;font-weight:600"></p>
+                            </dialog>
                         </div>
-                        <p class="small" id="b2-cut" style="margin:0;font-weight:600"></p>
-                    </section>
 
-                    <section class="card block" aria-labelledby="b3-l">
-                        <span class="label" id="b3-l">B#3 · The evidence</span>
-                        <div id="b3-list" style="display:flex;flex-direction:column;gap:12px"></div>
-                        <div class="small" id="b3-concern"></div>
-                    </section>
+                        <div class="bcell">
+                            <button type="button" class="btoggle" data-card="b3" aria-haspopup="dialog">
+                                <span class="label">B#3 · The evidence</span><span class="bsum"></span><svg class="bopen" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg>
+                            </button>
+                            <dialog class="card block bcard" id="card-b3" aria-labelledby="b3-l">
+                                <div class="bhead"><span class="label" id="b3-l">B#3 · The evidence</span><button type="button" class="bx" data-close aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
+                                <div id="b3-list" style="display:flex;flex-direction:column;gap:12px"></div>
+                                <div class="small" id="b3-concern"></div>
+                            </dialog>
+                        </div>
 
-                    <section class="card block" aria-labelledby="b4-l">
-                        <div class="bhead"><span class="label" id="b4-l">B#4 · Fit &amp; red flags</span><span id="b4-count" style="font-size:12px;font-weight:700"></span></div>
-                        <div class="sub">Practical checks · Nina</div>
-                        <ul class="checks" id="b4-checks"></ul>
-                        <div class="sub rule">Career · Victor</div>
-                        <div class="chips" id="b4-career"></div>
-                        <div class="sub rule" id="b4-miss-l">What's missing</div>
-                        <div class="chips" id="b4-missing"></div>
-                    </section>
+                        <div class="bcell">
+                            <button type="button" class="btoggle" data-card="b4" aria-haspopup="dialog">
+                                <span class="label">B#4 · Fit &amp; red flags</span><span class="bsum" id="b4-count-btn"></span><svg class="bopen" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg>
+                            </button>
+                            <dialog class="card block bcard" id="card-b4" aria-labelledby="b4-l">
+                                <div class="bhead"><span class="label" id="b4-l">B#4 · Fit &amp; red flags</span><span class="bhead-r"><span id="b4-count" style="font-size:12px;font-weight:700"></span><button type="button" class="bx" data-close aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></span></div>
+                                <div class="sub">Practical checks · Nina</div>
+                                <ul class="checks" id="b4-checks"></ul>
+                                <div class="sub rule">Career · Victor</div>
+                                <div class="chips" id="b4-career"></div>
+                                <div class="sub rule" id="b4-miss-l">What's missing</div>
+                                <div class="chips" id="b4-missing"></div>
+                            </dialog>
+                        </div>
+                    </div>
                 </div>
 
                 <section class="chat" aria-labelledby="chat-l">
@@ -685,6 +734,60 @@
             renderB4();
             renderChat(d, running && all ? live : null);
             renderRace(d, rk);
+            syncCards(d);
+        }
+
+        /* ------------------------------------------------------------------ B#2-B#4: buttons and cards */
+        const CARDS = ['b2', 'b3', 'b4'];
+        const C = { run: false, shown: -1, snap: {}, hot: new Set(), quiet: false };
+        const card = k => $('card-' + k);
+        const docked = k => card(k).open && !card(k).matches(':modal');
+        function dock(k) {                             // next to B#1, no blur; never takes the focus away
+            if (card(k).open) return;
+            const had = document.activeElement;
+            card(k).show();
+            if (had && had !== document.body && had.isConnected) had.focus({ preventScroll: true });
+            else document.activeElement?.blur();
+        }
+        function fold(k) { if (!docked(k)) return; C.quiet = true; card(k).close(); C.quiet = false; }
+        function syncButtons() {
+            for (const k of CARDS) document.querySelector(`.btoggle[data-card="${k}"]`).hidden = docked(k);
+            $('side').parentElement.classList.toggle('run', C.run);
+            const cnt = $('b4-count'), btn = $('b4-count-btn');
+            btn.textContent = cnt.textContent; btn.style.color = cnt.style.color;
+        }
+        /* Running = live or replay and Gaston has not finished. At the start of a run the three cards come
+           out next to B#1; at the end they fold back into their buttons. A card the user closes stays a
+           button for the rest of the run (the debate goes on). The card(s) the last step changed glow orange
+           while it runs; pause stops the glow with the debate. */
+        function syncCards(d) {
+            const run = (S.mode === 'live' || S.mode === 'replay') && d.phase !== 'done';
+            if (run && !C.run) { C.snap = {}; C.hot.clear(); C.shown = S.shown; CARDS.forEach(dock); }
+            if (!run && C.run) { CARDS.forEach(fold); C.hot.clear(); }
+            C.run = run;
+            const stepped = S.shown !== C.shown;
+            const changed = [];
+            for (const k of CARDS) {
+                const t = card(k).textContent;
+                if (C.snap[k] !== undefined && C.snap[k] !== t) changed.push(k);
+                C.snap[k] = t;
+            }
+            if (run && stepped && changed.length) C.hot = new Set(changed);   // a click on a candidate is not a step
+            C.shown = S.shown;
+            for (const k of CARDS) card(k).classList.toggle('hot', run && !S.paused && C.hot.has(k));
+            syncButtons();
+        }
+        function leaveRun() { CARDS.forEach(fold); C.run = false; C.hot.clear(); CARDS.forEach(k => card(k).classList.remove('hot')); syncButtons(); }
+        document.querySelectorAll('.btoggle').forEach(b => b.addEventListener('click', () => {
+            const k = b.dataset.card;
+            fold(k);
+            card(k).showModal();                       // on its own, over a blurred page; keeps updating live
+            syncButtons();
+        }));
+        for (const k of CARDS) {
+            card(k).querySelector('[data-close]').addEventListener('click', () => card(k).close());
+            card(k).addEventListener('click', e => { if (e.target === card(k) && card(k).matches(':modal')) card(k).close(); });
+            card(k).addEventListener('close', () => { if (!C.quiet) syncButtons(); });
         }
 
         function renderMembers(d, live) {
@@ -1253,6 +1356,7 @@
             $('waiting').hidden = mode !== 'none';
             $('liveView').hidden = !(mode === 'live' || mode === 'replay');
             $('doneView').hidden = mode !== 'done';
+            if (mode !== 'live' && mode !== 'replay') leaveRun();
             if (mode === 'done') { clearTimeout(S.timer); renderDone(); }
             if (mode === 'live' || mode === 'replay') { renderLive(); schedule(); }
         }

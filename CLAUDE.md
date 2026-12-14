@@ -236,7 +236,10 @@ poll and show a live progress indicator while an agent runs in the background.
   new batch + upload, the weekly question, and the "Only these batches" choice of who a role runs on); the lobby
   shows the weekly question too.
   `committee.html` (opened by "3 · Committee": the live debate drawn from `feed.json` + `live.json` with
-  B#1 on the table / B#2 scores / B#3 evidence / B#4 fit & red flags, the chat and the race; then the results
+  B#1 on the table / B#2 scores / B#3 evidence / B#4 fit & red flags, the chat and the race. B#2-B#4 are
+  `<dialog>` cards with a button each next to B#1: a click opens the card over a blurred page (`showModal`); while
+  the debate runs, live or replay (`syncCards`), all three sit next to B#1 (`show()`), the one the last feed line
+  changed glows orange, a card closed by the user stays a button until the run ends, and pause freezes it all; then the results
   and a replay; once Gaston's report exists the members bar at the top right opens each member's report on a
   finalist, round by round, in a dialog: All (default) · Hélène · Victor · Nina · Gaston), `report.html` (Gaston's report).
   The criteria, CV-section and practical-requirement editors live once in `pages/admin-forms.js`
