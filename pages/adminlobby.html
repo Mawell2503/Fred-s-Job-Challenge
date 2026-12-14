@@ -22,15 +22,8 @@
             --accent: #FFB443;
             --accent-strong: #E8961E;
             --accent-ink: #8A5200;
-            /* timeline bubbles: important steps dark grey, the others light grey */
-            --major: #3F3A37;
-            --major-hi: #5C5551;
-            --minor: #D6CFC8;
-            --minor-hi: #ECE7E2;
-            --rail-done: #BDB3A9;
-            --rail-next: #DDD5CC;
             --error: #B42318;
-            /* blue: only for things you can click open on the timeline (and in its cards) */
+            /* blue: only for things you can click open */
             --blue: #2F6FEB;
             --blue-ink: #1D4FBF;
             --blue-soft: #E8F0FE;
@@ -82,17 +75,12 @@
         .topbar .grow { flex: 1; }
         .topbar .who { font-size: 13px; color: var(--muted); }
 
-        /* ---------- layout: cards on the left, timeline on the right ---------- */
-        .layout { display: flex; flex-wrap: wrap; flex: 1; min-height: 0; }
+        /* ---------- layout ---------- */
+        .layout { display: flex; flex: 1; min-height: 0; }
         main {
             flex: 999 1 560px; min-width: 0; padding: 28px 32px;
             display: flex; flex-direction: column; gap: 22px;
         }
-        aside {
-            flex: 1 1 340px; max-width: 400px; display: flex; flex-direction: column;
-            background: var(--card); border-left: 1px solid var(--line);
-        }
-
         /* ---------- main area ---------- */
         .headrow { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
         .headrow > div:first-child { flex: 1 1 360px; }
@@ -179,246 +167,18 @@
         .bottom .hint { font-size: 13px; color: var(--muted); }
         .notice { margin: 0; font-size: 14px; color: var(--error); }
 
-        /* ---------- timeline ---------- */
-        .tl-head { padding: 24px 24px 6px; }
-        .tl-head h2 { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; }
-        .tl-head p { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
-        .rail {
-            position: relative; overflow-y: auto; height: min(600px, calc(100vh - 334px)); min-height: 360px;   /* 334 = the head + the foot (Edit pipeline + Reset) */
-            padding: 6px 18px 20px 10px; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
-            /* steps fade in and out at the edges as the timeline scrolls */
-            -webkit-mask-image: linear-gradient(to bottom, transparent, #000 28px, #000 calc(100% - 28px), transparent);
-            mask-image: linear-gradient(to bottom, transparent, #000 28px, #000 calc(100% - 28px), transparent);
-        }
-        .rail .cap { height: 22px; margin-left: 44px; border-left: 2px solid var(--rail-done); }
-        .rail .cap.end { height: 40px; border-left: 2px dashed var(--rail-next); }
-
-        .step { display: flex; gap: 16px; align-items: stretch; }
-        .node { position: relative; flex: 0 0 70px; display: flex; align-items: center; justify-content: center; padding: 9px 0; }
-        .node .ln { position: absolute; left: 50%; width: 0; margin-left: -1px; border-left: 2px solid var(--rail-done); }
-        .node .ln.top { top: 0; bottom: 50%; }
-        .node .ln.bottom { top: 50%; bottom: 0; }
-        .next .node .ln, .now .node .ln.bottom, .failed .node .ln.bottom { border-left: 2px dashed var(--rail-next); }
-
-        .bubble {
-            position: relative; z-index: 1; display: flex; align-items: center; justify-content: center;
-            overflow: hidden; transition: box-shadow .3s ease;
-        }
-        .minor .bubble { width: 44px; height: 44px; border-radius: 50%; color: var(--ink);
-            background: radial-gradient(circle at 35% 30%, var(--minor-hi), var(--minor) 70%); }
-        .major .bubble { width: 64px; border-radius: 32px; color: #F4F1EE;
-            background: radial-gradient(circle at 35% 25%, var(--major-hi), var(--major) 70%); }
-        .bubble svg.ic { position: relative; z-index: 2; }
-        .bubble .grain { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: soft-light; opacity: .5; }
-        .next .bubble { background: var(--card) !important; color: var(--faint); box-shadow: inset 0 0 0 2px var(--line-strong); }
-        .next .bubble .grain { display: none; }
-        .now .bubble {
-            box-shadow: 0 0 0 4px rgba(232, 150, 30, .28), 0 8px 24px rgba(232, 150, 30, .35);
-            animation: pulse 2.2s ease-in-out infinite;
-        }
-        .now.idle .bubble { background: var(--card) !important; color: var(--ink); animation: none;
-            box-shadow: inset 0 0 0 2px var(--accent-strong), 0 0 0 4px rgba(232, 150, 30, .2); }
-        .now.idle .bubble .grain { display: none; }
-        .failed .bubble { box-shadow: 0 0 0 3px rgba(180, 35, 24, .35); }
-        @keyframes pulse { 50% { box-shadow: 0 0 0 9px rgba(232, 150, 30, .1), 0 8px 30px rgba(232, 150, 30, .45); } }
-
-        .group { display: flex; gap: 16px; }
-        .group .node { padding: 0; height: 32px; }
-        .group .node .ln { top: 0; bottom: 0; }
-        .group.next .node .ln { border-left: 2px dashed var(--rail-next); }
-        .group span { align-self: center; font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
-
-        .meta { display: flex; flex-direction: column; justify-content: center; padding: 9px 0; min-width: 0; }
-        .meta .time { font: 400 12px/1.4 var(--mono); color: var(--faint); }
-        .meta .lbl { font-weight: 700; font-size: 16px; line-height: 1.3; }
-        .meta .sub { font-size: 13px; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
-        .next .meta .lbl { color: var(--muted); }
-        .failed .meta .sub { color: var(--error); }
-        .tag {
-            display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: 6px;
-            font: 500 11px/1 var(--mono); color: var(--ink); background: var(--accent); border-radius: 99px; padding: 5px 9px;
-        }
-        .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
-
-        /* the "Run full pipeline" button sits on the rail between two steps: a button, not a step */
-        .run { display: flex; gap: 16px; }
-        .run .node { padding: 0; }
-        .run .node .ln { top: 0; bottom: 0; }
-        .run.next .node .ln { border-left: 2px dashed var(--rail-next); }
-        .run .run-body { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 0 12px; min-width: 0; }
-        .run .btn { gap: 8px; }
-        .run .run-msg { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
-        .run .run-msg.err { color: var(--error); }
-
-        .tl-foot { padding: 14px 24px 22px; border-top: 1px solid var(--line); margin-top: auto; }
-        .tl-foot .btn { width: 100%; min-height: 50px; font-size: 15px; }
-        .tl-foot { display: flex; flex-direction: column; gap: 10px; }
-        .tl-foot .btn.reset { min-height: 44px; font-size: 14px; color: var(--error); border-color: #F1C9C4; }
-        .tl-foot .btn.reset:hover:not(:disabled) { background: #FDF1EF; }
-        /* "Stop & reset": a short confirmation card */
-        .card-dialog.small { width: min(560px, calc(100vw - 32px)); }
-        .reset-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-        .reset-lists h3 { margin: 0 0 6px; font-size: 13px; font-weight: 700; }
-        .reset-lists ul { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--muted); }
-        .reset-lists li + li { margin-top: 3px; }
-        .btn.danger-fill { background: var(--error); border-color: var(--error); color: #FFF; }
-        .btn.danger-fill:hover:not(:disabled) { background: #912018; }
-        @media (max-width: 560px) { .reset-lists { grid-template-columns: 1fr; } }
-
-
-        /* ---------- clickable timeline steps: they open a card; blue on hover / keyboard focus ---------- */
-        button.step {
-            width: 100%; margin: 0; padding: 0 8px 0 0; border: 0; border-radius: 18px; background: none;
-            color: inherit; font: inherit; text-align: left; cursor: pointer;
-        }
-        .opens { display: inline-flex; vertical-align: -2px; margin-left: 4px; color: var(--faint); transition: color .15s, transform .15s; }
-        button.step .bubble { transition: box-shadow .15s, background .15s, color .15s; }
-        button.step:hover, button.step:focus-visible {
-            outline: none; background: linear-gradient(90deg, rgba(47, 111, 235, .08), rgba(47, 111, 235, 0) 85%);
-        }
-        button.step:hover .bubble, button.step:focus-visible .bubble {
-            background: var(--blue-soft) !important; color: var(--blue-ink);
-            box-shadow: inset 0 0 0 2px var(--blue), 0 0 0 5px rgba(47, 111, 235, .18); animation: none;
-        }
-        button.step:hover .bubble .grain, button.step:focus-visible .bubble .grain { display: none; }
-        button.step:hover .lbl, button.step:focus-visible .lbl { color: var(--blue-ink); }
-        button.step:hover .opens, button.step:focus-visible .opens { color: var(--blue); transform: translateX(2px); }
-
-        /* ---------- the cards: a dialog over a blurred page (same as the applicant's practical details) ---------- */
-        .card-dialog {
-            width: min(940px, calc(100vw - 32px)); max-height: min(90vh, 900px);
-            padding: 0; border: 0; border-radius: 18px; background: #FFFFFF; color: var(--ink);
-            box-shadow: 0 24px 64px rgba(0, 0, 0, .22), 0 2px 8px rgba(0, 0, 0, .08); overflow: hidden;
-        }
-        .card-dialog.wide { width: min(1080px, calc(100vw - 32px)); }
-        .card-dialog.narrow { width: min(820px, calc(100vw - 32px)); }
-        .card-dialog[open] { display: flex; flex-direction: column; animation: cd-in .28s cubic-bezier(.2, .8, .2, 1); }
-        .card-dialog::backdrop {
-            background: rgba(42, 36, 32, .28);
-            -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-            animation: cd-fade .28s ease;
-        }
-        @keyframes cd-in { from { opacity: 0; transform: translateY(16px) scale(.98); } }
-        @keyframes cd-fade { from { opacity: 0; } }
-        body:has(.card-dialog[open]) { overflow: hidden; }
-        .cd-head { display: flex; align-items: flex-start; gap: 16px; padding: 22px 24px 16px; border-bottom: 1px solid var(--line); }
-        .cd-head > div { flex: 1; min-width: 0; }
-        .cd-head h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
-        .cd-lead { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
-        .cd-close {
-            flex: none; width: 40px; height: 40px; display: grid; place-items: center;
-            border: 0; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer;
-        }
-        .cd-close:hover { background: var(--soft); color: var(--ink); }
-        .cd-body { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
-        .cd-foot { display: flex; align-items: center; gap: 12px; padding: 14px 24px; border-top: 1px solid var(--line); background: #FCFAF7; }
-        .cd-foot .msg { flex: 1; margin: 0; font-size: 13px; color: var(--muted); }
-        .cd-foot .msg.err, .card-dialog .msg.err { color: var(--error); }
-
-        .card-dialog label, .card-dialog .lab { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin: 0 0 6px; }
-        .card-dialog input:not([type="checkbox"]):not([type="radio"]), .card-dialog select, .card-dialog textarea {
-            width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid transparent; border-radius: 10px;
-            background: var(--soft); color: var(--ink); font: 15px/1.4 'DM Sans', sans-serif;
-        }
-        .card-dialog textarea { resize: vertical; min-height: 5.5rem; }
-        .card-dialog input:focus, .card-dialog select:focus, .card-dialog textarea:focus {
-            outline: 2px solid var(--accent-strong); outline-offset: 1px; background: #FFFFFF;
-        }
-        .card-dialog input:disabled { opacity: .5; }
-        .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-        .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-        .stepno { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-weight: 800; font-size: 16px; margin-top: 6px; }
-        .stepno i { font-style: normal; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #FFF; font-size: 13px; }
-        .stepno small { font-weight: 400; font-size: 13px; color: var(--muted); }
-        .subhead { font-weight: 800; font-size: 15px; margin-top: 4px; }
-        .subhead small { font-weight: 400; font-size: 13px; color: var(--muted); }
-        .sect { display: flex; align-items: center; gap: 12px; font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-top: 4px; }
-        .sect::after { content: ""; flex: 1; height: 1px; background: var(--line-strong); }
-        .rowline { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-        .rowline .hint { flex: 1 1 240px; }
-        .banner { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 14px; border-radius: 12px; background: #FFF7E8; border: 1px solid #F6D9A8; }
-        .banner span { flex: 1 1 260px; font-size: 14px; }
-        .scope { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-        .scope label, .card-dialog label.check { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 10px 12px;
-            border: 1px solid var(--line-strong); border-radius: 10px; color: var(--ink); font-size: 14px; cursor: pointer; }
-        .scope label:has(input:checked) { border-color: var(--ink); background: var(--soft); }
-        .scope input, label.check input { margin-top: 3px; accent-color: var(--ink); }
-        .ghost { border: 1px dashed var(--line-strong); border-radius: 12px; padding: 22px; text-align: center; color: var(--muted); font-size: 14px; }
-
-        /* the shared editors (admin-forms.js) */
-        .crit { display: grid; grid-template-columns: minmax(0, 1.5fr) 130px minmax(0, 1.2fr) 84px 40px; gap: 8px; align-items: center; margin-bottom: 8px; }
-        .crit-head { display: grid; grid-template-columns: minmax(0, 1.5fr) 130px minmax(0, 1.2fr) 84px 40px; gap: 8px; font-size: 12px; color: var(--muted); }
-        .lang-row { display: grid; grid-template-columns: minmax(0, 1fr) 170px 40px; gap: 8px; margin-bottom: 8px; }
-        .btn.x { width: 40px; min-height: 40px; padding: 0; border-radius: 10px; font-size: 18px; font-weight: 400; color: var(--muted); }
-        .sections { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-        .sections label { display: flex; gap: 8px; align-items: center; margin: 0; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 10px; color: var(--ink); font-size: 14px; cursor: pointer; }
-        .sections input { width: 16px; height: 16px; accent-color: var(--ink); }
-
-        /* "Applications in": one row per applicant (name · CV file · practical details) */
-        .apps-body { padding: 0; gap: 0; }
-        .apps-rows { border-left: 3px solid var(--accent); margin: 0 0 0 24px; }
-        .arow { display: flex; align-items: center; gap: 36px; flex-wrap: wrap; padding: 24px 28px 24px 36px; border-bottom: 5px solid #E6E2DE; }
-        .arow:last-child { border-bottom: 0; }
-        .aname { flex: 0 0 220px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-        .aname b { font-size: 17px; font-weight: 800; overflow-wrap: anywhere; }
-        .aname .id { font: 400 12px var(--mono); color: var(--faint); }
-        .aname .small { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
-        .aname a.small { color: var(--blue-ink); }
-        .aname .chip { align-self: flex-start; margin-top: 4px; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: var(--soft); color: var(--muted); text-decoration: none; }
-        .aname a.chip:hover { background: var(--blue-soft); color: var(--blue-ink); }
-        .none { color: var(--faint); font-style: italic; }
-        .tile {
-            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-            border: 1px solid transparent; border-radius: 6px; background: #E3E1DF; color: var(--ink);
-            font: inherit; text-align: center; text-decoration: none; cursor: pointer; padding: 12px;
-            transition: background .15s, border-color .15s, box-shadow .15s;
-        }
-        .tile:hover, .tile:focus-visible { background: var(--blue-soft); border-color: var(--blue); outline: none; box-shadow: 0 0 0 4px rgba(47, 111, 235, .15); }
-        .tile b { font-weight: 500; font-size: 16px; line-height: 1.2; }
-        .tile.cv { width: 158px; height: 198px; }
-        .tile.cv .pg { display: flex; flex-direction: column; gap: 5px; width: 100%; padding: 0 6px; margin-bottom: 6px; }
-        .tile.cv .pg i { display: block; height: 4px; border-radius: 2px; background: rgba(42, 36, 32, .13); }
-        .tile.cv .fn { font: 400 11px var(--mono); color: var(--muted); overflow-wrap: anywhere; }
-        .tile.pd { width: 110px; height: 164px; }
-        .tile.pd span { font-size: 11.5px; line-height: 1.3; color: var(--muted); overflow-wrap: anywhere; }
-        .tile.pd .more { margin-top: 4px; font-weight: 600; color: var(--blue-ink); }
-        .tile.pd[aria-expanded="true"] { background: var(--blue-soft); border-color: var(--blue); }
-        .tile.pd:disabled { cursor: default; opacity: .7; box-shadow: none; border-color: transparent; background: #E3E1DF; }
-        .pfull { flex: 1 1 320px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; padding: 14px 16px; border-radius: 12px; background: var(--soft); }
-        .pfull .kv { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-        .pfull .kv span { font-size: 12px; color: var(--muted); }
-        .pfull .kv b { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
-        .pfull .kv.all { grid-column: 1 / -1; }
-        .apps-empty { padding: 48px 24px; text-align: center; color: var(--muted); }
-        .apps-tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 24px; border-bottom: 1px solid var(--line); }
-        .apps-tools input { flex: 1 1 280px; min-height: 40px; padding: 8px 12px; border: 1px solid transparent; border-radius: 10px;
-            background: var(--soft); color: var(--ink); font: 14px 'DM Sans', sans-serif; }
-        .apps-tools input:focus { outline: 2px solid var(--accent-strong); outline-offset: 1px; background: #FFF; }
-        .apps-more { display: flex; justify-content: center; padding: 16px; }
-        .apps-more:has(button[hidden]) { display: none; }
-        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
         @media (max-width: 700px) {
             .topbar { padding: 12px 16px; }
             main { padding: 20px 16px; }
             h1 { font-size: 28px; }
-            aside { max-width: none; border-left: 0; border-top: 1px solid var(--line); }
             .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
             .cv { aspect-ratio: auto; min-height: 220px; padding: 14px; }
             .cv .foot b { font-size: 14px; }
             .topbar .sep { display: none; }
-            .g2, .g3 { grid-template-columns: 1fr; }
-            .crit, .crit-head { grid-template-columns: 1fr 1fr; }
-            .crit-head { display: none; }
-            .cd-head, .cd-body, .cd-foot { padding-left: 16px; padding-right: 16px; }
-            .apps-rows { margin-left: 12px; }
-            .arow { gap: 18px; padding: 20px 16px; }
-            .aname { flex-basis: 100%; }
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .now .bubble, #board.swap, .card-dialog[open], .card-dialog::backdrop { animation: none; }
-            .rail { scroll-behavior: auto; }
+            #board.swap { animation: none; }
         }
     </style>
 </head>
@@ -454,6 +214,15 @@
             <div id="board" aria-live="polite"></div>
 
             <div class="bottom">
+                <!-- the hire's timeline: its own page (pages/timeline.html) -->
+                <a class="btn btn-primary" id="timeline" href="timeline.html">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="6" cy="5" r="2" /><circle cx="6" cy="19" r="2" /><path d="M6 7v10" />
+                        <path d="M11 5h9M11 12h9M11 19h9" /><circle cx="6" cy="12" r="2" />
+                    </svg>
+                    Timeline
+                </a>
                 <!-- "3 · Committee": opens the committee page (pages/committee.html) -->
                 <a class="btn btn-dark" id="committee" href="committee.html">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -466,214 +235,8 @@
                 <span class="hint" id="committee-hint"></span>
             </div>
         </main>
-
-        <aside aria-labelledby="tl-title">
-            <div class="tl-head">
-                <h2 id="tl-title">A timeline<br>of this hire</h2>
-                <p id="tl-sub">Scroll up for what's done, down for what's left.</p>
-            </div>
-            <div class="rail" id="rail" tabindex="0" aria-label="Pipeline steps"></div>
-            <div class="tl-foot">
-                <a class="btn btn-primary" id="pipeline" href="roles.html">
-                    Edit pipeline
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-                </a>
-                <button type="button" class="btn reset" id="reset-run" aria-haspopup="dialog" disabled>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
-                    <span id="reset-label">Reset timeline</span>
-                </button>
-            </div>
-        </aside>
     </div>
 
-
-    <!-- ================= the timeline's cards (each opens over a blurred page) ================= -->
-
-    <!-- "Applications in": every application exactly as submitted -->
-    <dialog id="card-apps" class="card-dialog wide" aria-labelledby="apps-title">
-        <header class="cd-head">
-            <div>
-                <h2 id="apps-title">Applications in</h2>
-                <p class="cd-lead" id="apps-lead"></p>
-            </div>
-            <button type="button" class="cd-close" data-close aria-label="Close">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
-                    </button>
-        </header>
-        <div class="apps-tools">
-            <label for="apps-q" class="sr-only">Search applications</label>
-            <input id="apps-q" type="search" placeholder="Search by name, candidate number or file name" autocomplete="off">
-            <span class="hint" id="apps-count" role="status" aria-live="polite"></span>
-        </div>
-        <div class="cd-body apps-body" id="apps-body">
-            <div class="apps-rows" id="apps-rows" role="list"></div>
-            <div class="apps-more"><button type="button" class="btn btn-sm" id="apps-more" hidden>Show 50 more</button></div>
-        </div>
-        <footer class="cd-foot">
-            <p class="msg">Read-only: what each applicant sent. Open a CV to see the file; open Practical details to see every answer.</p>
-            <button type="button" class="btn btn-sm" data-close>Close</button>
-        </footer>
-    </dialog>
-
-    <!-- "Job & criteria": admin inputs -> Clara -> the criteria editors -> Oscar's sections, one save -->
-    <dialog id="card-criteria" class="card-dialog" aria-labelledby="crit-title">
-        <header class="cd-head">
-            <div>
-                <h2 id="crit-title">Job &amp; criteria</h2>
-                <p class="cd-lead">Your inputs, Clara's proposal, the criteria you approve and the CV sections Oscar keeps, in one place.</p>
-            </div>
-            <button type="button" class="cd-close" data-close aria-label="Close">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
-                    </button>
-        </header>
-        <div class="cd-body">
-            <div class="stepno"><i>1</i>Your inputs <small>what Clara reads</small></div>
-            <div><label for="c-title">Profession (Admin input #1)</label><input id="c-title" maxlength="120"></div>
-            <div><label for="c-ad">Job description (free text, e.g. the job ad)</label><textarea id="c-ad" maxlength="20000" rows="5"></textarea></div>
-            <div class="g2">
-                <div><label for="c-must">Your must-haves (Admin input #2, optional, one per line)</label><textarea id="c-must" maxlength="5000"></textarea></div>
-                <div><label for="c-nice">Your nice-to-haves (Admin input #3, optional, one per line)</label><textarea id="c-nice" maxlength="5000"></textarea></div>
-            </div>
-            <div class="rowline">
-                <button type="button" class="btn btn-dark" id="c-ask">Ask Clara</button>
-                <span class="hint msg" id="c-clara" role="status" aria-live="polite"></span>
-            </div>
-            <div class="banner" id="c-proposal" hidden>
-                <span id="c-proposal-text"></span>
-                <button type="button" class="btn btn-primary" id="c-load">Load into the editor</button>
-            </div>
-
-            <div class="stepno"><i>2</i>Check the criteria <small>edit anything, then save</small></div>
-            <div class="ghost" id="c-ghost">The must-have and nice-to-have editors open here once you press "Load into the editor".</div>
-            <div id="c-editor" hidden style="display:flex;flex-direction:column;gap:12px">
-                <div><label for="c-summary">Summary of the role</label><textarea id="c-summary" rows="2" style="min-height:3.5rem"></textarea></div>
-                <div class="subhead">Must-haves <small>missing one = eliminated by Remi</small></div>
-                <div class="crit-head" aria-hidden="true"><span>Criterion</span><span>Type</span><span>Keywords (any one counts)</span><span>Min years</span><span></span></div>
-                <div id="c-must-list"></div>
-                <div><button type="button" class="btn btn-sm" id="c-add-must">+ Must-have</button></div>
-                <div class="subhead">Nice-to-haves <small>count for points, never eliminate</small></div>
-                <div id="c-nice-list"></div>
-                <div><button type="button" class="btn btn-sm" id="c-add-nice">+ Nice-to-have</button></div>
-            </div>
-
-            <div class="stepno"><i>3</i>Oscar: CV sections to keep <small>unticked sections are dropped from this role's CVs</small></div>
-            <div class="sections" id="c-sections"></div>
-            <div class="rowline">
-                <button type="button" class="btn btn-sm" id="c-suggest">Use Clara's suggestion</button>
-                <span class="hint" id="c-reads">Every CV is read with the default sections when it arrives. If this role keeps other sections, Oscar reads the CVs again for this role on its next run.</span>
-            </div>
-
-            <div class="stepno"><i>4</i>Who this role runs on</div>
-            <fieldset class="scope" aria-label="Who this role runs on">
-                <label><input type="radio" name="c-scope" value="pool"> <span><b>The whole CV pool</b> <span class="hint" id="c-scope-pool"></span><br>
-                    <span class="hint">Everyone who sent a CV, whatever position they chose. Nina is told who applied for this role.</span></span></label>
-                <label><input type="radio" name="c-scope" value="direct"> <span><b>Only people who applied for this role</b> <span class="hint" id="c-scope-direct"></span></span></label>
-                <label><input type="radio" name="c-scope" value="batches"> <span><b>Only chosen batches</b> <span class="hint" id="c-scope-batches"></span><br>
-                    <span class="hint">Pick the batches, upload new ones or clear old ones in <a href="roles.html" id="c-batches-link">Edit pipeline › CV batches</a>.</span></span></label>
-            </fieldset>
-            <label class="check"><input type="checkbox" id="c-tiebreak">
-                <span>On a tied committee score, people who applied for this role rank first <span class="hint">(whole pool or batches)</span></span></label>
-        </div>
-        <footer class="cd-foot">
-            <p class="msg" id="c-msg" role="status" aria-live="polite"></p>
-            <button type="button" class="btn btn-primary" id="c-save">Save criteria</button>
-        </footer>
-    </dialog>
-
-    <!-- "Practical requirements": what Nina checks the top 10 against -->
-    <dialog id="card-reset" class="card-dialog small" aria-labelledby="reset-title">
-        <header class="cd-head">
-            <div>
-                <h2 id="reset-title">Reset this hire's timeline?</h2>
-                <p class="cd-lead" id="reset-lead"></p>
-            </div>
-            <button type="button" class="cd-close" data-close aria-label="Close">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
-            </button>
-        </header>
-        <div class="cd-body">
-            <div class="reset-lists">
-                <div>
-                    <h3>Cleared</h3>
-                    <ul>
-                        <li>Remi's shortlist and Jules's top 10</li>
-                        <li>The committee's debate, top 5 and Gaston's report</li>
-                        <li>The timeline's steps, back to “Run full pipeline”</li>
-                    </ul>
-                </div>
-                <div>
-                    <h3>Kept</h3>
-                    <ul>
-                        <li>The job, its criteria and practical requirements</li>
-                        <li>Every CV and application, and Oscar's readings of them</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-        <footer class="cd-foot">
-            <p class="msg" id="reset-msg" role="status" aria-live="polite"></p>
-            <button type="button" class="btn" data-close>Cancel</button>
-            <button type="button" class="btn danger-fill" id="reset-go">Reset</button>
-        </footer>
-    </dialog>
-
-    <dialog id="card-practical" class="card-dialog narrow" aria-labelledby="prac-title">
-        <header class="cd-head">
-            <div>
-                <h2 id="prac-title">Practical requirements</h2>
-                <p class="cd-lead">What Nina (operations) checks the top 10 against. Never used by the funnel. Optional: without them Nina sits the debate out.</p>
-            </div>
-            <button type="button" class="cd-close" data-close aria-label="Close">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
-                    </button>
-        </header>
-        <div class="cd-body">
-            <div class="sect">Budget</div>
-            <div class="g3" style="grid-template-columns: 110px minmax(0, 1fr) minmax(0, 1fr) 150px">
-                <div><label for="lg-currency">Currency</label><input id="lg-currency" maxlength="3" placeholder="EUR"></div>
-                <div><label for="lg-min">Budget from</label><input id="lg-min" type="number" min="0" step="1"></div>
-                <div><label for="lg-max">Budget up to</label><input id="lg-max" type="number" min="0" step="1"></div>
-                <div><label for="lg-period">Budget is</label>
-                    <select id="lg-period"><option value="month">per month</option><option value="year">per year</option></select></div>
-            </div>
-            <div class="sect">Where and when</div>
-            <div class="g3">
-                <div><label for="lg-client">Client country</label><input id="lg-client" maxlength="60" placeholder="e.g. France"></div>
-                <div><label for="lg-wcountry">Work country</label><input id="lg-wcountry" maxlength="60" placeholder="e.g. Mauritius"></div>
-                <div><label for="lg-wcity">Work city</label><input id="lg-wcity" maxlength="60"></div>
-                <div><label for="lg-start">Start date</label><input id="lg-start" type="date"></div>
-                <div><label for="lg-arr">Way of working</label>
-                    <select id="lg-arr"><option value="">Not set</option><option value="onsite">On-site</option><option value="hybrid">Hybrid</option><option value="remote">Remote</option></select></div>
-                <div><label for="lg-travel">Travel</label>
-                    <select id="lg-travel"><option value="">Not set</option><option value="none">None</option><option value="occasional">Occasional</option><option value="frequent">Frequent</option></select></div>
-            </div>
-            <div class="sect">Required languages (minimum level)</div>
-            <div id="lg-langs"></div>
-            <div><button type="button" class="btn btn-sm" id="lg-add-lang">+ Language</button></div>
-            <div><label for="lg-notes">Anything else Nina should know</label>
-                <textarea id="lg-notes" maxlength="1000" rows="2" style="min-height:3.5rem" placeholder="e.g. The client will call in French from the first week."></textarea></div>
-        </div>
-        <footer class="cd-foot">
-            <p class="msg" id="lg-msg" role="status" aria-live="polite"></p>
-            <button type="button" class="btn btn-primary" id="lg-save">Save requirements</button>
-        </footer>
-    </dialog>
-
-    <!-- the film-grain texture on the bubbles -->
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-        <filter id="grain">
-            <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" stitchTiles="stitch" />
-            <feColorMatrix type="saturate" values="0" />
-        </filter>
-    </svg>
-
-    <script src="admin-forms.js"></script>
     <script>
         const $ = id => document.getElementById(id);
         const SVG = 'http://www.w3.org/2000/svg';
@@ -705,253 +268,14 @@
             if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
             return data;
         }
-
-        // ---------------- icons (one stroke set) ----------------
-        const ICONS = {
-            play: [['path', { d: 'M8 5.5v13l10.5-6.5z' }]],
-            inbox: [['path', { d: 'M4 13h4l1.5 2.5h5L16 13h4' }], ['path', { d: 'M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z' }]],
-            load: [['path', { d: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z' }], ['path', { d: 'M14 3v5h5' }], ['path', { d: 'M12 17v-6' }], ['path', { d: 'm9.5 13.5 2.5-2.5 2.5 2.5' }]],
-            extract: [['path', { d: 'M5 6h14M5 10h14M5 14h9M5 18h6' }]],
-            clean: [['path', { d: 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6' }]],
-            sort: [['path', { d: 'm12 3 9 5-9 5-9-5z' }], ['path', { d: 'm3 13 9 5 9-5' }]],
-            rules: [['circle', { cx: 6, cy: 6, r: 2.5 }], ['circle', { cx: 6, cy: 18, r: 2.5 }], ['path', { d: 'M8 7.5 20 17M8 16.5 20 7' }]],
-            assemble: [['rect', { x: 4, y: 4, width: 16, height: 6, rx: 1.5 }], ['rect', { x: 4, y: 14, width: 16, height: 6, rx: 1.5 }]],
-            record: [['ellipse', { cx: 12, cy: 6, rx: 7, ry: 3 }], ['path', { d: 'M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6' }], ['path', { d: 'M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3' }]],
-            criteria: [['rect', { x: 5, y: 4, width: 14, height: 17, rx: 2 }], ['path', { d: 'M9 4h6v3H9z' }], ['path', { d: 'm9 14 2 2 4-4' }]],
-            remi: [['path', { d: 'M4 5h16l-6 7.5V19l-4 1.5v-8z' }]],
-            jules: [['path', { d: 'M3 5.5C5 4.5 8.5 4.5 12 6.5c3.5-2 7-2 9-1V19c-2-1-5.5-1-9 1-3.5-2-7-2-9-1z' }], ['path', { d: 'M12 6.5V20' }]],
-            committee: [['circle', { cx: 9, cy: 8, r: 3 }], ['path', { d: 'M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6' }], ['circle', { cx: 17, cy: 9, r: 2.5 }], ['path', { d: 'M15.5 14.2c2.9-.4 5.5 1.9 5.5 4.8' }]],
-            report: [['path', { d: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z' }], ['path', { d: 'M14 3v5h5' }], ['path', { d: 'M9 13h6M9 17h4' }]],
-            ready: [['path', { d: 'm5 12.5 4.5 4.5L19 7.5' }]],
-            setup: [['path', { d: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4' }]],
-            practical: [['rect', { x: 5, y: 4, width: 14, height: 17, rx: 2 }], ['path', { d: 'M9 4h6v3H9z' }], ['path', { d: 'M9 12h6M9 16h4' }]],
-            chevron: [['path', { d: 'm9 6 6 6-6 6' }]],
-        };
-        const icon = (name, size) => s('svg', { class: 'ic', width: size, height: size, viewBox: '0 0 24 24', fill: 'none',
-            stroke: 'currentColor', 'stroke-width': 1.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' },
-            ...ICONS[name].map(([t, a]) => s(t, a)));
-
         // ---------------- formatting ----------------
-        const sameDay = (a, b) => a.toDateString() === b.toDateString();
-        const clock = d => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-        function when(iso) {
-            if (!iso) return '';
-            const d = new Date(iso);
-            return sameDay(d, new Date()) ? clock(d) : `${d.toLocaleDateString([], { day: 'numeric', month: 'short' })} · ${clock(d)}`;
-        }
-        function span(a) {
-            if (!a?.startedAt) return '';
-            if (a.state === 'running') return `${when(a.startedAt)} – now`;
-            if (!a.finishedAt) return when(a.startedAt);
-            const start = new Date(a.startedAt), end = new Date(a.finishedAt);
-            if (when(a.startedAt) === when(a.finishedAt)) return when(a.startedAt);     // done within the minute
-            return sameDay(start, end) ? `${when(a.startedAt)} – ${clock(end)}` : `${when(a.startedAt)} – ${when(a.finishedAt)}`;
-        }
-        function dayRange(from, to) {
-            if (!from) return '';
-            const f = d => new Date(d).toLocaleDateString([], { day: 'numeric', month: 'short' });
-            return f(from) === f(to) ? f(from) : `${f(from)} – ${f(to)}`;
-        }
         const count = n => Number(n || 0).toLocaleString();
         const plural = (n, one, many = one + 's') => `${count(n)} ${n === 1 ? one : many}`;
         const num = n => (Number.isInteger(n) ? String(n) : Number(n).toFixed(1));
         const MEMBER = { helene: 'Hélène', victor: 'Victor', nina: 'Nina' };
 
         // ---------------- state ----------------
-        let roles = [], roleId = null, results = null, view = null, pollTimer = null, lastNow = null;
-        let runError = '', runStarting = false;    // the timeline's "Run full pipeline" button
-
-        // ---------------- timeline: steps from the real role / agent state ----------------
-        const OSCAR = [
-            ['load', 'Load', 'File type checked, file opened'],
-            ['extract', 'Extract', 'Raw lines and layout hints'],
-            ['clean', 'Clean', 'Extraction mess tidied up'],
-            ['sort', 'Sort into sections', 'Personal details set aside'],
-            ['rules', 'Keep / drop', "The role's section rules"],
-            ['assemble', 'Assemble', 'One clean text per CV'],
-            ['record', 'Record', 'Years, skills, languages, fingerprint'],
-        ];
-
-        function buildSteps() {
-            const role = results.role, ag = role.agents || {}, p = results.progress;
-            const { remi, jules, committee } = results;
-            const pipe = ag.pipeline;
-            const steps = [];
-            const add = st => steps.push(st);
-            const running = k => ag[k]?.state === 'running';
-            const failed = k => ag[k]?.state === 'failed' && !results[k];
-            const prog = stage => (p?.stage === stage && p.total ? ` · ${p.done}/${p.total}` : '');
-
-            // applications
-            const n = role.applicants;
-            add({ key: 'received', icon: 'inbox', label: 'Applications in', time: dayRange(role.appliedFrom, role.appliedTo), card: 'apps',
-                sub: !n ? (role.scope === 'direct' ? 'Nobody applied for this role yet' : role.scope === 'batches' ? 'No CVs in the chosen batches' : 'The CV pool is empty')
-                    : role.scope === 'direct' ? `${plural(n, 'CV')} from people who applied for this role`
-                    : role.scope === 'batches' ? `${plural(n, 'CV')} in ${plural((role.batches || []).length, 'chosen batch', 'chosen batches')}`
-                        : `${plural(n, 'CV')} in the pool · ${count(role.direct)} applied for this role`,
-                status: n ? 'done' : 'now', idle: !n, tag: n ? '' : 'Waiting for applicants' });
-
-            // the admin's inputs + Clara + the criteria + Oscar's sections: one card
-            const job = role.job || {}, nMust = job.must_haves?.length || 0, nNice = job.nice_to_haves?.length || 0;
-            const saved = Boolean(nMust + nNice);
-            add({ key: 'setup', icon: 'setup', label: 'Job & criteria', card: 'criteria',
-                time: running('clara') ? 'running' : saved && role.jobUpdatedAt ? when(role.jobUpdatedAt) : '',
-                sub: saved ? `Job ad, ${plural(nMust + nNice, 'criterion', 'criteria')}, CV sections` : 'Job ad, must-haves, nice-to-haves, CV sections',
-                status: running('clara') ? 'now' : saved ? 'done' : 'next',
-                tag: running('clara') ? 'Clara is reading the job' : '' });
-
-            // Oscar: reads every CV as it arrives; a role keeping other CV sections gets its own reads in the pipeline
-            const unreadable = role.applicants - role.readable;
-            const oscarState = running('oscar') ? 'now' : failed('oscar') ? 'failed' : role.readable ? 'done' : 'next';
-            const recordSub = [unreadable > 0 ? `${plural(unreadable, 'CV')} unreadable` : '',
-                role.toRead > 0 && !running('oscar') ? `${plural(role.toRead, 'CV')} to read for this role's sections on the next run` : '']
-                .filter(Boolean).join(' · ');
-            OSCAR.forEach(([key, label, sub], i) => add({
-                key, icon: key, label, sub: key === 'record' && recordSub ? `${sub} · ${recordSub}` : sub,
-                group: i === 0 ? 'Oscar · reads each CV' : '', time: oscarState === 'next' ? '' : (running('oscar') ? 'running' : 'on upload'),
-                status: oscarState, tag: i === 0 && oscarState === 'now' ? `Reading CVs for this role${prog('oscar')}` : '',
-            }));
-
-            // Clara's criteria, as saved from the "Job & criteria" card
-            add({ key: 'criteria', icon: 'criteria', label: 'Criteria approved',
-                time: saved && role.jobUpdatedAt ? when(role.jobUpdatedAt) : '',
-                sub: saved ? `Clara · ${plural(nMust, 'must-have')}, ${plural(nNice, 'nice-to-have')}` : 'Saved from the Job & criteria card',
-                status: saved ? 'done' : 'next' });
-
-            // what Nina checks the top 10 against (optional: without it she sits the debate out)
-            const lg = role.logistics, hasLg = AdminForms.hasLogistics(lg);
-            const later = Boolean(remi || jules || committee || running('pipeline'));
-            const money = n => Number(n).toLocaleString();
-            const budget = lg && (lg.budget_min ?? lg.budget_max) != null
-                ? `${lg.currency || 'EUR'} ${[lg.budget_min, lg.budget_max].filter(v => v != null).map(money).join('–')} / ${lg.budget_period || 'month'}` : '';
-            add({ key: 'practical', icon: 'practical', label: 'Practical requirements', card: 'practical',
-                sub: hasLg ? [budget, lg.work_city || lg.work_country, lg.languages?.length ? plural(lg.languages.length, 'language') : '']
-                    .filter(Boolean).join(' · ') || 'Set for Nina'
-                    : later ? 'Not set: Nina sat this one out' : 'Budget, place, start date, languages for Nina',
-                status: hasLg || later ? 'done' : 'next' });
-
-            // the three big steps
-            const big = (key, height, label, doneSub, runSub) => {
-                const st = running(key) ? 'now' : results[key] ? 'done' : failed(key) ? 'failed' : 'next';
-                add({ key, icon: key, major: height, label, time: span(ag[key]),
-                    sub: st === 'done' ? doneSub() : st === 'failed' ? (ag[key].message || 'Failed') : runSub,
-                    status: st, tag: st === 'now' ? runningTag(key) : '' });
-            };
-            const runningTag = key => key === 'committee'
-                ? (p?.stage === 'committee' && p.label ? p.label : 'Debating')
-                : `${key === 'remi' ? 'Ranking' : 'Reading'}${prog(key)}`;
-
-            big('remi', 92, 'Remi', () => `Must-have gate + ranking · ${remi.counts.candidates} → ${remi.counts.passed_gate}` +
-                (remi.counts.eliminated ? `, ${remi.counts.eliminated} out` : ''), 'Checks the must-haves, keeps the top 20');
-            big('jules', 140, 'Jules', () => `Read ${jules.counts.read} in full · kept ${jules.counts.finalists} · ` +
-                `${jules.counts.quotes_checked} quotes checked`, 'Reads the shortlist in full, keeps 10');
-            big('committee', 164, 'Committee table', () => `Hélène, Victor, Nina · ${committee.ranking.length} → top ${committee.top5.length}` +
-                ` in ${plural(committee.rounds.length - 1, 'round')}`, 'Hélène, Victor and Nina debate the 10');
-
-            // Gaston's report, then the admin's turn
-            const rep = committee?.report;
-            const gastonNow = running('committee') && p?.label?.startsWith('Gaston');
-            if (gastonNow) steps.find(x => x.key === 'committee').status = 'done';
-            add({ key: 'report', icon: 'report', label: "Gaston's report", time: rep ? when(committee.generated_at) : '',
-                sub: rep ? `Recommendation · confidence ${rep.recommendation.confidence}` : 'Written once the debate closes',
-                status: rep ? 'done' : gastonNow ? 'now' : 'next', tag: gastonNow ? 'Writing' : '' });
-            add({ key: 'ready', icon: 'ready', label: 'Shortlist ready', time: rep ? 'now' : '',
-                sub: rep ? `Interview the top ${committee.top5.length}` : 'Your turn comes here',
-                status: rep ? 'now' : 'next', tag: rep ? 'Your turn' : '' });
-
-            // nothing running and nothing failed: the first step still to do is "now"
-            if (!steps.some(x => x.status === 'now' || x.status === 'failed')) {
-                const first = steps.find(x => x.status === 'next');
-                if (first) {
-                    first.status = 'now';
-                    first.idle = true;
-                    first.tag = first.key === 'setup' ? 'Your turn: set the criteria'
-                        : first.key === 'practical' ? 'Your turn (optional): for Nina'
-                            : first.key === 'remi' ? (role.pipelineProblem ? 'Not ready yet' : 'Ready to run') : 'Up next';
-                }
-            }
-            if (pipe?.state === 'failed' && !steps.some(x => x.status === 'failed')) {
-                const at = steps.find(x => x.status === 'now');
-                if (at) Object.assign(at, { status: 'failed', sub: pipe.message, tag: '' });
-            }
-            return steps;
-        }
-
-        function renderTimeline() {
-            const steps = buildSteps();
-            const rail = $('rail');
-            const nowIdx = steps.findIndex(x => x.status === 'now' || x.status === 'failed');
-            const kids = [h('div', { class: 'cap' })];
-            steps.forEach((st, i) => {
-                if (st.group) kids.push(h('div', { class: `group ${i <= nowIdx || nowIdx < 0 || st.status === 'done' ? '' : 'next'}` },
-                    h('div', { class: 'node' }, h('div', { class: 'ln' })), h('span', { text: st.group })));
-                const bubble = h('div', { class: 'bubble', style: st.major ? `height:${st.major}px` : null },
-                    s('svg', { class: 'grain', 'aria-hidden': 'true' }, s('rect', { width: '100%', height: '100%', filter: 'url(#grain)' })),
-                    icon(st.icon, st.major ? 22 : 20));
-                // a step with a card is a button: blue on hover, opens its card
-                kids.push(h(st.card ? 'button' : 'div', { class: `step ${st.status}${st.idle ? ' idle' : ''} ${st.major ? 'major' : 'minor'}`, 'data-key': st.key,
-                    'aria-current': st.status === 'now' ? 'step' : null,
-                    ...(st.card ? { type: 'button', 'aria-haspopup': 'dialog', 'data-card': st.card, title: `Open ${st.label}` } : {}) },
-                    h('div', { class: 'node' }, h('div', { class: 'ln top' }), h('div', { class: 'ln bottom' }), bubble),
-                    h('div', { class: 'meta' },
-                        st.time ? h('div', { class: 'time', text: st.time }) : (st.status === 'next' ? h('div', { class: 'time', text: 'up next' }) : ''),
-                        h('div', { class: 'lbl' }, st.label, st.card ? h('span', { class: 'opens' }, icon('chevron', 15)) : ''),
-                        st.sub ? h('div', { class: 'sub', text: st.sub }) : '',
-                        st.tag ? h('span', { class: 'tag', text: st.tag }) : '')));
-                if (st.key === 'setup') kids.push(runButton(steps[i + 1]));
-            });
-            kids.push(h('div', { class: 'cap end' }));
-            const keep = rail.scrollTop;
-            rail.replaceChildren(...kids);
-            rail.scrollTop = keep;
-
-            const done = steps.filter(x => x.status === 'done').length;
-            $('tl-sub').textContent = steps.at(-1).status === 'now' ? 'Every step done. Your turn.'
-                : `${done} of ${steps.length} steps done. Steps that turn blue open a card.`;
-
-            // follow the current step when it changes (and once on first load)
-            const nowKey = steps[nowIdx]?.key || null;
-            if (nowKey !== lastNow) {
-                const el = rail.querySelector(`[data-key="${nowKey}"]`);
-                if (el) {
-                    const smooth = lastNow !== null && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-                    rail.scrollTo({ top: Math.max(0, el.offsetTop - rail.clientHeight / 2 + el.offsetHeight / 2), behavior: smooth ? 'smooth' : 'auto' });
-                }
-                lastNow = nowKey;
-            }
-        }
-
-        // ---------------- "Run full pipeline", on the rail between Job & criteria and Oscar ----------------
-        function runButton(after) {
-            const role = results.role, ag = role.agents || {};
-            const busy = Object.values(ag).some(a => a.state === 'running');
-            const going = runStarting || ag.pipeline?.state === 'running';
-            const btn = h('button', { type: 'button', class: 'btn btn-primary btn-sm', id: 'run-pipeline',
-                title: 'Oscar → Remi → Jules → Committee → Gaston, in one go' },
-                icon('play', 16), going ? 'Running…' : 'Run full pipeline');
-            btn.disabled = going || busy || Boolean(role.pipelineProblem);
-            btn.addEventListener('click', runPipeline);
-            const msg = runError ? { text: runError, err: true }
-                : going ? { text: 'Keeps going on the server: you can leave this page.' }
-                    : busy ? { text: 'Wait for the running step to finish.' }
-                        : role.pipelineProblem ? { text: role.pipelineProblem } : null;
-            return h('div', { class: `run ${after?.status === 'done' ? '' : 'next'}` },
-                h('div', { class: 'node' }, h('div', { class: 'ln' })),
-                h('div', { class: 'run-body' }, btn, msg ? h('p', { class: `run-msg${msg.err ? ' err' : ''}`, text: msg.text }) : ''));
-        }
-        async function runPipeline() {
-            const id = roleId;
-            runError = ''; runStarting = true;
-            renderTimeline();
-            try {
-                await api(`/api/admin/roles/${encodeURIComponent(id)}/pipeline`, {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
-            } catch (err) {
-                if (roleId === id) runError = err.message;
-            }
-            runStarting = false;
-            if (roleId === id) await refresh().catch(err => { runError = err.message; renderTimeline(); });
-        }
+        let roles = [], roleId = null, results = null, view = null, pollTimer = null;
 
         // ---------------- the CV cards ----------------
         // Each finalist's latest job + years, from Oscar's structured record (loaded once per candidate).
@@ -1084,76 +408,22 @@
         function renderButtons() {
             $('committee').href = `committee.html?role=${encodeURIComponent(roleId)}`;
             $('committee-hint').textContent = results.committee?.report ? '' : 'The committee has not met for this role yet.';
-            $('pipeline').href = pipelineHref();
-            renderReset();
+            $('timeline').href = `timeline.html?role=${encodeURIComponent(roleId)}`;
         }
-
-        // ---------------- "Stop & reset": stop what runs for this role, clear the run, back to "Run full pipeline" ----------------
-        const RUN_STEPS = ['pipeline', 'oscar', 'remi', 'jules', 'committee'];
-        let resetting = false;
-        function resetState() {
-            const ag = results?.role?.agents || {};
-            const running = Object.values(ag).some(a => a.state === 'running');
-            const something = running || RUN_STEPS.some(k => ag[k]) || Boolean(results?.remi || results?.jules || results?.committee);
-            return { running, something };
-        }
-        function renderReset() {
-            const { running, something } = resetState();
-            $('reset-label').textContent = resetting ? (running ? 'Stopping…' : 'Resetting…') : running ? 'Stop & reset' : 'Reset timeline';
-            $('reset-run').disabled = resetting || !something;
-            $('reset-run').title = something ? '' : 'Nothing to reset yet: the pipeline has not run for this role.';
-        }
-        $('reset-run').addEventListener('click', () => {
-            if (!results) return;
-            const { running } = resetState();
-            opener = $('reset-run');
-            $('reset-title').textContent = running ? 'Stop the run and reset?' : 'Reset this hire\u2019s timeline?';
-            $('reset-lead').textContent = running
-                ? 'The step running now stops at once (AI calls in progress are cancelled). Then everything this run produced is cleared, so you can start again from scratch.'
-                : 'Everything the last run produced is cleared, so you can start again from scratch with “Run full pipeline”.';
-            $('reset-go').textContent = running ? 'Stop & reset' : 'Reset';
-            $('reset-go').disabled = false;
-            say('reset-msg', '');
-            $('card-reset').showModal();
-            $('reset-go').focus();
-        });
-        $('reset-go').addEventListener('click', async () => {
-            const id = roleId;
-            resetting = true; renderReset();
-            $('reset-go').disabled = true;
-            say('reset-msg', resetState().running ? 'Stopping the run…' : 'Resetting…');
-            try {
-                await api(`/api/admin/roles/${encodeURIComponent(id)}/reset`, {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
-                runError = '';
-                $('card-reset').close();
-            } catch (err) {
-                say('reset-msg', err.message, true);
-                $('reset-go').disabled = false;
-            }
-            resetting = false;
-            if (roleId === id) await refresh().catch(err => say('reset-msg', err.message, true));
-        });
-        const pipelineHref = () => `roles.html${roleId ? `?role=${encodeURIComponent(roleId)}` : ''}`;
 
         function render() {
-            if ($('card-criteria').open) renderClara();
             const pipe = results.role.agents?.pipeline;
             $('notice').hidden = pipe?.state !== 'failed';
             $('notice').textContent = pipe?.state === 'failed' ? `The last pipeline run failed: ${pipe.message}` : '';
             renderBoard();
-            renderTimeline();
             renderButtons();
         }
 
         // ---------------- loading + live updates ----------------
         async function load(id) {
             clearTimeout(pollTimer);
-            runError = '';
-            for (const d of document.querySelectorAll('.card-dialog[open]')) d.close();
             roleId = id;
             view = null;
-            lastNow = null;
             try { localStorage.setItem('lobby.role', id); } catch { /* storage off: fine */ }
             const res = await api(`/api/admin/roles/${encodeURIComponent(id)}/results`);
             if (roleId !== id) return;
@@ -1199,243 +469,6 @@
                 if (roleId === id) poll();
             }, busy ? 2000 : 15000);
         }
-
-
-        // ---------------- the timeline's cards ----------------
-        $('rail').addEventListener('click', e => {
-            const b = e.target.closest('button[data-card]');
-            if (b) openCard(b.dataset.card, b);
-        });
-        let opener = null;
-        function openCard(name, from) {
-            if (!results) return;
-            opener = from || null;
-            const d = $(`card-${name}`);
-            ({ apps: fillApps, criteria: fillCriteria, practical: fillPractical })[name]();
-            d.showModal();
-            d.querySelector('.cd-body').scrollTop = 0;
-        }
-        for (const d of document.querySelectorAll('.card-dialog')) {
-            d.addEventListener('click', e => {
-                if (e.target === d || e.target.closest('[data-close]')) d.close();   // the blurred area outside counts as "close"
-            });
-            d.addEventListener('close', () => { if (opener?.isConnected) opener.focus(); else $('rail').focus(); });
-        }
-        const say = (id, text, isError = false) => { $(id).textContent = text || ''; $(id).classList.toggle('err', Boolean(isError)); };
-        const patchRole = body => api(`/api/admin/roles/${encodeURIComponent(roleId)}`, {
-            method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-
-        // ----- "Applications in": every application as submitted -----
-        const fmtDate = iso => {
-            if (!iso) return '';
-            const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso + 'T00:00:00' : iso);
-            return d.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' });
-        };
-        const ANSWER = {
-            relocate: { yes: 'Yes', open: 'Open to it', no: 'No' },
-            travel: { none: 'No travel', occasional: 'Occasionally', frequent: 'Frequently' },
-            arrangement: { onsite: 'On-site', hybrid: 'Hybrid', remote: 'Remote' },
-            work_authorization: { yes: 'Yes', sponsorship: 'Would need sponsorship', no: 'No' },
-        };
-        const safeUrl = u => { try { return ['http:', 'https:'].includes(new URL(u).protocol) ? u : ''; } catch { return ''; } };
-        const pageLines = () => h('span', { class: 'pg', 'aria-hidden': 'true' },
-            ...[70, 92, 84, 60, 88, 76, 90, 54].map(w => h('i', { style: `width:${w}%` })));
-
-        function appRow(a) {
-            const p = a.practical;
-            const url = safeUrl(a.linkedinUrl);
-            const enc = encodeURIComponent(a.id);
-            const salary = p ? `${p.salary.currency} ${Number(p.salary.amount).toLocaleString()} / ${p.salary.period}` : '';
-            const place = p ? [p.location.city, p.location.country].filter(Boolean).join(', ') : '';
-            const detail = p ? h('div', { class: 'pfull', id: `pd-${a.id}`, hidden: true },
-                ...[['Salary expectation', salary], ['Earliest start date', fmtDate(p.available_from)],
-                    ['Notice period', p.notice_weeks === null || p.notice_weeks === undefined ? 'Not given' : plural(p.notice_weeks, 'week')],
-                    ['Lives in', place], ['Willing to relocate?', ANSWER.relocate[p.relocate] || p.relocate],
-                    ['Willing to travel?', ANSWER.travel[p.travel] || p.travel], ['Way of working', ANSWER.arrangement[p.arrangement] || p.arrangement],
-                    p.work_countries ? ['Can work without a visa in', p.work_countries.join(', ') || 'None given']
-                        : ['Right to work in the country of the job?', ANSWER.work_authorization[p.work_authorization] || p.work_authorization]]
-                    .map(([k, v]) => h('div', { class: 'kv' }, h('span', { text: k }), h('b', { text: v }))),
-                h('div', { class: 'kv all' }, h('span', { text: 'Languages' }),
-                    h('b', { text: (p.languages || []).map(l => `${l.language} ${l.level === 'native' ? 'native' : l.level}`).join(' · ') }))) : '';
-            const pdBtn = h('button', { type: 'button', class: 'tile pd', disabled: !p, 'aria-expanded': 'false',
-                'aria-controls': p ? `pd-${a.id}` : null, 'aria-label': `Practical details of ${a.name}`,
-                onclick: e => {
-                    const open = e.currentTarget.getAttribute('aria-expanded') !== 'true';
-                    e.currentTarget.setAttribute('aria-expanded', String(open));
-                    e.currentTarget.querySelector('.more').textContent = open ? 'Hide' : 'See all';
-                    detail.hidden = !open;
-                } },
-                h('b', { text: 'Practical details' }),
-                ...(p ? [h('span', { text: salary }), h('span', { text: `From ${fmtDate(p.available_from)}` }), h('span', { text: p.location.country }),
-                    h('span', { class: 'more', text: 'See all' })] : [h('span', { text: 'Not given' })]));
-            return h('article', { class: 'arow', role: 'listitem' },
-                h('div', { class: 'aname' },
-                    h('b', { text: a.name }),
-                    h('span', { class: 'id', text: `${a.id} · applied ${fmtDate(a.appliedAt)}` }),
-                    h('span', { class: 'small', text: a.appliedFor.length ? `Applied for: ${a.appliedFor.map(r => r.title).join(', ')}` : 'Open application: any position' }),
-                    appBadge(a.application),
-                    url ? h('a', { class: 'small', href: url, target: '_blank', rel: 'noopener noreferrer', text: url.replace(/^https?:\/\/(www\.)?/, '') })
-                        : h('span', { class: 'small none', text: 'No LinkedIn URL' }),
-                    a.hasLinkedinPdf ? h('a', { class: 'chip', href: `/api/admin/applicants/${enc}/linkedin`, target: '_blank', rel: 'noopener', text: 'LinkedIn PDF' }) : ''),
-                h('a', { class: 'tile cv', href: `/api/admin/applicants/${enc}/cv`, target: '_blank', rel: 'noopener',
-                    'aria-label': `CV file of ${a.name}: ${a.cvName}` },
-                    pageLines(), h('b', { text: 'CV file' }), h('span', { class: 'fn', text: a.cvName })),
-                pdBtn, detail);
-        }
-
-        // newest first, 50 at a time; the search runs on the server so it covers the whole pool
-        const PAGE = 50;
-        let appsQuery = '', appsShown = 0, appsTotal = 0, appsSeq = 0;
-        async function loadApps(reset) {
-            const id = roleId, seq = ++appsSeq;
-            if (reset) { appsShown = 0; $('apps-rows').replaceChildren(h('div', { class: 'apps-empty', text: 'Loading…' })); }
-            $('apps-more').disabled = true;
-            try {
-                const qs = new URLSearchParams({ role: id, details: '1', limit: PAGE, offset: appsShown });
-                if (appsQuery) qs.set('q', appsQuery);
-                const page = await api(`/api/admin/applicants?${qs}`);
-                if (roleId !== id || seq !== appsSeq) return;
-                appsTotal = page.total;
-                const rows = page.items.map(appRow);
-                if (reset) $('apps-rows').replaceChildren(...(rows.length ? rows : [h('div', { class: 'apps-empty',
-                    text: appsQuery ? 'Nobody matches this search.' : 'No applications yet. Candidates apply from the home page.' })]));
-                else $('apps-rows').append(...rows);
-                appsShown += page.items.length;
-                $('apps-more').hidden = appsShown >= appsTotal;
-                $('apps-more').textContent = `Show ${Math.min(PAGE, appsTotal - appsShown)} more`;
-                $('apps-count').textContent = appsTotal ? `Showing ${count(appsShown)} of ${count(appsTotal)}${appsQuery ? ' matching' : ''}` : '';
-            } catch (err) {
-                if (reset) $('apps-rows').replaceChildren(h('div', { class: 'apps-empty', text: err.message }));
-            } finally { $('apps-more').disabled = false; }
-        }
-        function fillApps() {
-            const role = results.role;
-            $('apps-lead').textContent = role.scope === 'direct'
-                ? `${plural(role.applicants, 'application')} for ${role.title} (this role runs only on people who applied for it), shown exactly as submitted.`
-                : role.scope === 'batches'
-                ? `${plural(role.applicants, 'CV')} in the batches this role runs on, shown exactly as received.`
-                : `The whole CV pool (${plural(role.applicants, 'application')}), which this role runs on, shown exactly as submitted. ${count(role.direct)} applied for ${role.title}.`;
-            appsQuery = '';
-            $('apps-q').value = '';
-            loadApps(true);
-        }
-        let searchTimer = null;
-        $('apps-q').addEventListener('input', e => {
-            clearTimeout(searchTimer);
-            searchTimer = setTimeout(() => { appsQuery = e.target.value.trim(); loadApps(true); }, 250);
-        });
-        $('apps-more').addEventListener('click', () => loadApps(false));
-
-        // ----- "Job & criteria": inputs -> Ask Clara -> Load into the editor -> criteria -> Oscar's sections -> Save -----
-        const criteria = AdminForms.criteriaEditor({ summary: $('c-summary'), mustList: $('c-must-list'), niceList: $('c-nice-list') });
-        const sections = AdminForms.sectionsEditor($('c-sections'));
-        const showEditor = on => { $('c-editor').hidden = !on; $('c-ghost').hidden = on; };
-
-        function fillCriteria() {
-            const role = results.role;
-            $('c-title').value = role.title;
-            $('c-ad').value = role.adText || '';
-            $('c-must').value = role.mustText || '';
-            $('c-nice').value = role.niceText || '';
-            criteria.set(role.job);
-            sections.set(role.rules);
-            for (const r of document.getElementsByName('c-scope')) r.checked = r.value === (role.scope || 'pool');
-            $('c-scope-pool').textContent = `(${plural(role.pool, 'CV')})`;
-            $('c-scope-direct').textContent = `(${plural(role.direct, 'CV')})`;
-            $('c-scope-batches').textContent = `(${plural((role.batches || []).length, 'batch', 'batches')} chosen)`;
-            $('c-batches-link').href = `roles.html?role=${encodeURIComponent(role.id)}#batches-card`;
-            $('c-tiebreak').checked = role.tieBreak === true;
-            syncTieBreak();
-            $('c-reads').textContent = role.ownReads
-                ? `This role keeps other sections than the default, so it has its own reads.${role.toRead ? ` ${plural(role.toRead, 'CV')} will be read again on the next run.` : ''}`
-                : 'Every CV is read with the default sections when it arrives. If this role keeps other sections, Oscar reads the CVs again for this role on its next run.';
-            showEditor(criteria.count() > 0);          // criteria saved earlier: edit them straight away
-            say('c-msg', role.jobUpdatedAt ? `Last saved ${new Date(role.jobUpdatedAt).toLocaleString()}.` : 'Not saved yet.');
-            renderClara();
-        }
-
-        function fillCriteriaReads() {
-            const role = results.role;
-            $('c-scope-pool').textContent = `(${plural(role.pool, 'CV')})`;
-            $('c-scope-direct').textContent = `(${plural(role.direct, 'CV')})`;
-        }
-
-        // Clara's state + proposal only: never touches what the admin is typing
-        function renderClara() {
-            const role = results.role, a = role.agents?.clara;
-            const busy = Object.values(role.agents || {}).some(x => x.state === 'running');
-            $('c-ask').disabled = busy;
-            if (a?.state === 'running') say('c-clara', 'Clara is reading the job…');
-            else if (a?.state === 'failed') say('c-clara', a.message || 'Clara could not finish.', true);
-            else if (busy) say('c-clara', 'The pipeline is running; ask Clara once it is done.');
-            else say('c-clara', role.claraProposal ? '' : 'Saves your inputs, then Clara proposes criteria (takes a moment).');
-            const p = role.claraProposal;
-            $('c-proposal').hidden = !p || a?.state === 'running';
-            if (p) $('c-proposal-text').textContent =
-                `Clara proposed ${plural(p.must_haves.length, 'must-have')} and ${plural(p.nice_to_haves.length, 'nice-to-have')} on ${new Date(p.proposedAt).toLocaleString()}.`;
-        }
-
-        const roleInputs = () => ({ title: $('c-title').value, adText: $('c-ad').value, mustText: $('c-must').value, niceText: $('c-nice').value });
-        const chosenScope = () => [...document.getElementsByName('c-scope')].find(r => r.checked)?.value || 'pool';
-        function syncTieBreak() { $('c-tiebreak').disabled = chosenScope() === 'direct'; }
-        for (const r of document.getElementsByName('c-scope')) r.addEventListener('change', syncTieBreak);
-
-        $('c-ask').addEventListener('click', async () => {
-            if (!$('c-title').value.trim()) return say('c-clara', 'Give the role a profession first (Admin input #1).', true);
-            try {
-                $('c-ask').disabled = true;
-                await patchRole(roleInputs());
-                await api(`/api/admin/roles/${encodeURIComponent(roleId)}/clara`, { method: 'POST' });
-                say('c-clara', 'Clara is reading the job…');
-                await refresh();
-            } catch (err) { say('c-clara', err.message, true); $('c-ask').disabled = false; }
-        });
-        $('c-load').addEventListener('click', () => {
-            criteria.loadProposal(results.role.claraProposal);
-            showEditor(true);
-            say('c-msg', 'Loaded. Check every criterion and its keywords, then press "Save criteria".');
-            $('c-summary').focus();
-        });
-        $('c-add-must').addEventListener('click', () => { showEditor(true); criteria.add('must'); });
-        $('c-add-nice').addEventListener('click', () => { showEditor(true); criteria.add('nice'); });
-        $('c-suggest').addEventListener('click', () => {
-            const drop = criteria.suggestedDrop().length ? criteria.suggestedDrop() : results.role.claraProposal?.suggested_drop_sections;
-            say('c-msg', sections.suggest(drop) ? 'Clara\'s suggestion applied. Press "Save criteria" to keep it.'
-                : 'Clara has no suggestion yet: ask Clara first.', !drop?.length);
-        });
-        $('c-save').addEventListener('click', async () => {
-            if (!$('c-title').value.trim()) return say('c-msg', 'Give the role a profession (Admin input #1).', true);
-            if (!criteria.count()) return say('c-msg', 'Add at least one must-have or nice-to-have (or load Clara\'s proposal) first.', true);
-            try {
-                $('c-save').disabled = true;
-                await patchRole({ ...roleInputs(), job: criteria.get(), rules: sections.get(), scope: chosenScope(), tieBreak: $('c-tiebreak').checked });
-                await refresh();
-                criteria.set(results.role.job);
-                const r = results.role;
-                say('c-msg', `Saved: your inputs, the criteria, the CV sections and who it runs on (${plural(r.applicants, 'CV')}).` +
-                    (r.toRead ? ` Oscar will read ${plural(r.toRead, 'CV')} for this role on the next run.` : ' Run the pipeline to use them.'));
-                fillCriteriaReads();
-            } catch (err) { say('c-msg', err.message, true); }
-            finally { $('c-save').disabled = false; }
-        });
-
-        // ----- "Practical requirements" for Nina -----
-        const logistics = AdminForms.logisticsEditor('lg-');
-        function fillPractical() {
-            logistics.set(results.role.logistics || {});
-            say('lg-msg', AdminForms.hasLogistics(results.role.logistics) ? 'Nina checks the top 10 against these after Jules.' : 'Not set yet.');
-        }
-        $('lg-add-lang').addEventListener('click', () => logistics.addLang());
-        $('lg-save').addEventListener('click', async () => {
-            try {
-                $('lg-save').disabled = true;
-                await patchRole({ logistics: logistics.get() });
-                await refresh();
-                logistics.set(results.role.logistics);
-                say('lg-msg', 'Saved. Nina will use these on the next pipeline run.');
-            } catch (err) { say('lg-msg', err.message, true); }
-            finally { $('lg-save').disabled = false; }
-        });
 
         $('stage').addEventListener('click', e => {
             const b = e.target.closest('button[data-stage]');
@@ -1492,9 +525,10 @@
                     sel.replaceChildren(new Option('No roles yet', ''));
                     $('heading').textContent = 'No roles yet';
                     $('board').replaceChildren(h('div', { class: 'empty' }, h('b', { text: 'Create your first role.' }),
-                        'Press Edit pipeline to give it a title; then set its job ad and criteria from the timeline.'));
-                    $('rail').replaceChildren();
+                        'Give it a title in Edit pipeline; then set its job ad and criteria from the timeline.',
+                        h('br'), h('a', { class: 'btn btn-primary', href: 'roles.html', text: 'Edit pipeline' })));
                     $('committee').setAttribute('aria-disabled', 'true');
+                    $('timeline').setAttribute('aria-disabled', 'true');
                     return;
                 }
                 sel.replaceChildren(...roles.map(r => new Option(`${r.title} · ${r.id}${r.status === 'closed' ? ' (closed)' : ''}`, r.id)));

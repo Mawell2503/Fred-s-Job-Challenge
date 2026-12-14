@@ -83,13 +83,14 @@ required languages...) in the "Practical requirements" card. A salary asked in a
 budget is reported as "not compared": the system has no exchange rates. *The LinkedIn PDF parser is not built yet:
 Hélène is told whether a profile was provided and judges from the CV.*
 
-Admin lobby: `/pages/adminlobby.html`. Its timeline opens cards (they turn blue on hover): **Applications
+Admin lobby: `/pages/adminlobby.html`: the top 10 / top 5 board, with a **Timeline** button and **3 · Committee**.
+Timeline: `/pages/timeline.html` (opened by the lobby's **Timeline** button). It opens cards (they turn blue on hover): **Applications
 in** (every application as submitted: name, CV file, practical details), **Job & criteria** (profession, job
 ad, your must-haves / nice-to-haves → Ask Clara → Load into the editor → check the criteria → Oscar's CV
 sections → Save criteria) and **Practical requirements** (for Nina). **3 · Committee** opens the committee
 page (`/pages/committee.html`, still to be designed; links to Gaston's report).
 
-Pipeline page: `/pages/roles.html` (**Edit pipeline** in the lobby), everything on one page. Create a role,
+Pipeline page: `/pages/roles.html` (**Edit pipeline** on the timeline page), everything on one page. Create a role,
 ask Clara and check her criteria (the one manual step), set the practical requirements, choose what it runs
 on (whole pool / its applicants), then press **Run full pipeline**: Oscar (only what this role still needs to
 read), Remi, Jules, the committee and Gaston run one after the other in the background, with live progress and

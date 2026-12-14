@@ -225,10 +225,13 @@ poll and show a live progress indicator while an agent runs in the background.
 
 - **Admin vs. applicant separation**: `index.html` is the only page applicants see (role picker +
   upload form, public `/api/apply`, public `/api/roles`). Everything else — `pages/adminlobby.html`,
-  `pages/roles.html`, `pages/committee.html`, and all `/api/admin/*` routes — requires a logged-in admin session.
-- **Admin pages**: `adminlobby.html` (top 10 / top 5 board + live timeline; the timeline's "Applications in",
+  `pages/timeline.html`, `pages/roles.html`, `pages/committee.html`, and all `/api/admin/*` routes — requires a logged-in admin session.
+- **Admin pages**: `adminlobby.html` (top 10 / top 5 board; a "Timeline" button opens `timeline.html?role=`),
+  `timeline.html` (the live timeline of one role: "Run full pipeline" on the rail; the "Applications in",
   "Job & criteria" and "Practical requirements" steps are buttons that open `<dialog>` cards over a blurred
-  page; under "Edit pipeline", "Stop & reset" / "Reset timeline" asks for confirmation then calls `POST .../reset`), `roles.html` (the pipeline page: every input and output on one page, "Edit pipeline" in the lobby),
+  page; under "Back to the lobby" and "Edit pipeline", "Stop & reset" / "Reset timeline" asks for confirmation then
+  calls `POST .../reset`; both pages share the chosen role through `?role=` and `localStorage` `lobby.role`),
+  `roles.html` (the pipeline page: every input and output on one page, "Edit pipeline" on the timeline page),
   `roles.html` also has the **CV batches** section (pool-wide: archive / restore / delete batches or single CVs,
   new batch + upload, the weekly question, and the "Only these batches" choice of who a role runs on); the lobby
   shows the weekly question too.
@@ -237,7 +240,7 @@ poll and show a live progress indicator while an agent runs in the background.
   and a replay; once Gaston's report exists the members bar at the top right opens each member's report on a
   finalist, round by round, in a dialog: All (default) · Hélène · Victor · Nina · Gaston), `report.html` (Gaston's report).
   The criteria, CV-section and practical-requirement editors live once in `pages/admin-forms.js`
-  (`window.AdminForms`) and are used by both the lobby cards and `roles.html`: change them there.
+  (`window.AdminForms`) and are used by both the timeline cards and `roles.html`: change them there.
 - **Practical answers and LinkedIn PDFs never go through Oscar / Remi / Jules.** They are stored on the
   applicant record and only handed to the committee (for Jules's 10 finalists) in `pipeline.js`. The same
   goes for what someone applied for: it is a fact for the committee (Nina's lane), never a funnel score.

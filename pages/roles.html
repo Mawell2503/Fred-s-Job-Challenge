@@ -414,7 +414,7 @@
         }
 
         let roles = [], current = null, results = null, pollTimer = null;
-        // the editors are shared with the lobby's timeline cards (admin-forms.js)
+        // the editors are shared with the timeline page's cards (admin-forms.js)
         const criteria = AdminForms.criteriaEditor({ summary: $('summary'), mustList: $('must-list'), niceList: $('nice-list') });
         const sections = AdminForms.sectionsEditor($('sections'));
         const logistics = AdminForms.logisticsEditor('lg-');
@@ -1105,7 +1105,7 @@
             location.href = '/';
         });
 
-        // ?role=R001 (from the lobby's Edit pipeline button) opens that role straight away
+        // ?role=R001 (from the timeline page's Edit pipeline button) opens that role straight away
         const wanted = new URLSearchParams(location.search).get('role');
         loadBatches().catch(err => say('batch-status', err.message, true));
         loadRoles().then(() => {
