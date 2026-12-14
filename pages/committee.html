@@ -516,7 +516,7 @@
             </div>
         </div>
         <div class="dfoot">
-            <span class="small">Only this applicant is shown. Every application is in the lobby's “Applications in”.</span>
+            <span class="small">Only this applicant is shown. Every application is in the timeline's “Applications in”.</span>
             <button type="button" class="btn btn-dark" id="app-close">Back to the committee</button>
         </div>
     </dialog>
@@ -1291,8 +1291,8 @@
                 const failed = ag.committee?.state === 'failed' || ag.pipeline?.state === 'failed';
                 $('wait-title').textContent = pipelineRunning ? 'The pipeline is running' : failed ? 'The last run stopped' : 'The committee has not met yet';
                 $('wait-text').textContent = pipelineRunning ? 'The committee sits as soon as Jules has his top 10. This page follows it live.'
-                    : failed ? 'Open “Edit pipeline” in the lobby to see what went wrong and run it again.'
-                    : 'Run the pipeline from the lobby: Oscar, Remi and Jules first, then the committee debates the top 10 here.';
+                    : failed ? 'Open the timeline (Lobby › Timeline) to see what went wrong and run it again.'
+                    : 'Run the pipeline from the timeline (Lobby › Timeline): Oscar, Remi and Jules first, then the committee debates the top 10 here.';
                 if (!pipelineRunning) stopPolling();
             }
         }
