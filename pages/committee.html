@@ -13,7 +13,8 @@
                      B#3 the evidence, B#4 fit & red flags, "Overall charts" (the race, all 10), the report (chat, feed.json)
            finished  Gaston's recommendation, the funnel, the top 5, who changed their mind, what is unresolved
            replay    the finished debate played back from the feed; the round button next to the status plays,
-                     pauses and replays it. "3 · Committee" in the top bar goes back to the results.
+                     pauses and replays it; 1x / 3x / 10x, "Jump to the end" and "Back to the results" sit on top
+                     of the report. "3 · Committee" in the top bar goes back to the results too.
          Live and replay fit the window (body.fixed): progress over B#1 and the buttons, the report down the
          right. B#2-B#4 and "Overall charts" are buttons next to B#1 that open their card over a blurred page;
          while the debate runs the B#2-B#4 cards sit next to B#1, the one the last step changed in orange.
@@ -74,10 +75,17 @@
         .live > .stepper { grid-column: 1; grid-row: 1; padding: 14px 18px; }
         .live > .stage { grid-column: 1; grid-row: 2; min-height: 0; overflow: auto; display: block; }
         .live > .chat { grid-column: 2; grid-row: 1 / span 2; height: auto; max-height: none; min-height: 0; }
+        /* replay controls on top of the report: same row as the progress card, the report below them */
+        .live > .replaybar { grid-column: 2; grid-row: 1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; align-content: center; padding: 12px 14px; }
+        .live > .replaybar:not([hidden]) ~ .chat { grid-row: 2; }
+        .replaybar .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 99px; overflow: hidden; }
+        .replaybar .seg button { border: 0; background: var(--card); color: var(--ink); font: 700 13px 'DM Sans', sans-serif; padding: 0 12px; min-height: 36px; cursor: pointer; }
+        .replaybar .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
         @media (max-width: 1000px) {
             body.fixed { height: auto; overflow: visible; }
             .live { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
-            .live > .stepper, .live > .stage, .live > .chat { grid-column: 1; grid-row: auto; }
+            .live > .stepper, .live > .stage, .live > .chat, .live > .replaybar { grid-column: 1; grid-row: auto; }
+            .live > .replaybar:not([hidden]) ~ .chat { grid-row: auto; }
             .live > .chat { height: 640px; }
         }
         /* the small play button next to the status: plays, pauses, replays */
@@ -494,6 +502,15 @@
 
             </div>
 
+            <div class="card replaybar" id="replaybar" role="group" aria-label="Replay controls" hidden>
+                <div class="seg" role="group" aria-label="Replay speed">
+                    <button type="button" data-speed="1" aria-pressed="true">1×</button>
+                    <button type="button" data-speed="3" aria-pressed="false">3×</button>
+                    <button type="button" data-speed="10" aria-pressed="false">10×</button>
+                </div>
+                <button type="button" class="btn btn-sm" id="rp-end">Jump to the end</button>
+                <button type="button" class="btn btn-sm btn-dark" id="rp-close">Back to the results</button>
+            </div>
             <section class="chat" aria-labelledby="chat-l">
                 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
                     <h2 id="chat-l"></h2>
@@ -749,6 +766,7 @@
             $('see-results').hidden = !(S.mode === 'live' && committee && all);
             const play = $('rp-play');
             play.hidden = S.mode !== 'replay';
+            $('replaybar').hidden = S.mode !== 'replay';
             play.innerHTML = S.paused
                 ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>'
                 : '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
@@ -1370,6 +1388,13 @@
             else S.paused = !S.paused;
             renderLive(); schedule();
         });
+        document.querySelectorAll('.replaybar .seg button').forEach(b => b.addEventListener('click', () => {
+            S.speed = Number(b.dataset.speed);
+            document.querySelectorAll('.replaybar .seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+            schedule();
+        }));
+        $('rp-end').addEventListener('click', () => { S.shown = S.feed.length; S.paused = true; renderLive(); schedule(); });
+        $('rp-close').addEventListener('click', () => { S.evaluation = false; S.pinned = false; setFilter('all'); show('done'); });
         $('brand').addEventListener('click', e => {           // "3 · Committee": back to the results
             e.preventDefault();
             if (S.mode === 'none') return;

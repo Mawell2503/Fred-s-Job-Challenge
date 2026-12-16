@@ -240,8 +240,9 @@ poll and show a live progress indicator while an agent runs in the background.
   B#1 on the table / B#2 scores / B#3 evidence / B#4 fit & red flags / "Overall charts" (the race, a card opened on
   click only) and the report (chat). Live and replay fit the window with no page scroll (`body.fixed`; stacks under
   1000 px): the progress card over B#1 and the buttons, the report down the right. The replay is played, paused and
-  replayed by the round button next to the status (no speed choice); "3 · Committee" in the top bar goes back to the
-  results; the members bar is one "Compare reports" button. B#2-B#4 are
+  replayed by the round button next to the status; in replay, 1× / 3× / 10×, "Jump to the end" and "Back to the
+  results" sit on top of the report (`#replaybar`, same row as the progress card); "3 · Committee" in the top bar
+  also goes back to the results; the members bar is one "Compare reports" button. B#2-B#4 are
   `<dialog>` cards with a button each next to B#1: a click opens the card over a blurred page (`showModal`); while
   the debate runs, live or replay (`syncCards`), all three sit next to B#1 (`show()`), the one the last feed line
   changed glows orange, a card closed by the user stays a button until the run ends, and pause freezes it all; then the results
