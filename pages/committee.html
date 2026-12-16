@@ -11,10 +11,13 @@
     <!-- The committee's own page, opened from the lobby's "3 · Committee" button (?role=R001).
            live      while the committee sits: B#1 the applicant on the table, B#2 where the room stands,
                      B#3 the evidence, B#4 fit & red flags, the report (chat, feed.json); B#2 is "Charts": where
-                     the room stands + the race (all 10), the race only in the card opened by a click
+                     the room stands (while it runs only the member acting, all three at the end) + the race
+                     (all 10), the race only in the card opened by a click. While it runs, B#1 is a short strip
+                     across the top that never scrolls, and the three cards sit side by side under it
            finished  Gaston's recommendation, the funnel, the top 5, who changed their mind, what is unresolved
-           replay    the finished debate played back from the feed; the round button next to the status plays,
-                     pauses and replays it; 1x / 3x / 10x and "Jump to the end" sit on top of the report.
+           replay    the finished debate played back from the feed; the replay bar on top of the report holds
+                     the round play / pause / replay button, 1x / 3x / 10x and "Jump to the end". While it
+                     runs, each card's numbered bubble counts the changes it has shown since the start.
                      "3 · Committee" in the top bar goes back to the results.
          Live and replay fit the window (body.fixed): progress over B#1 and the buttons, the report down the
          right. B#2-B#4 are buttons next to B#1 that open their card over a blurred page;
@@ -96,6 +99,27 @@
         body.fixed .blocks.run { height: 100%; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
         body.fixed .blocks.run > .card, body.fixed .blocks.run .bcell { min-height: 0; }
         body.fixed .blocks.run > .card, body.fixed .blocks.run .bcell > dialog[open]:not(:modal) { overflow: auto; }
+        /* while the debate runs: "On the table" is a short, quiet strip (it opens nothing) that never scrolls,
+           and the three cards share the rest of the height, side by side */
+        @media (min-width: 1001px) {
+            body.fixed .blocks.run { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr); }
+            body.fixed .blocks.run > .b1 {
+                grid-column: 1 / -1; overflow: hidden; display: grid; gap: 2px 18px; align-items: center; padding: 10px 16px;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+                grid-template-areas: "head chips links" "name chips links" "why next next";
+                background: var(--soft); border: 1px dashed var(--line-strong); box-shadow: none;
+            }
+            body.fixed .blocks.run > .b1 > .bhead { grid-area: head; }
+            body.fixed .blocks.run > .b1 > div:nth-child(2) { grid-area: name; min-width: 0; }
+            body.fixed .blocks.run > .b1 .bigname { font-size: 18px; overflow-wrap: anywhere; }
+            body.fixed .blocks.run > .b1 #b1-id { overflow-wrap: anywhere; }
+            body.fixed .blocks.run > .b1 > #b1-chips { grid-area: chips; gap: 4px; }
+            body.fixed .blocks.run > .b1 > #b1-chips .chip { font-size: 12px; padding: 2px 8px; }
+            body.fixed .blocks.run > .b1 > #b1-why { grid-area: why; font-size: 12.5px; }
+            body.fixed .blocks.run > .b1 > .links { grid-area: links; margin: 0; flex-wrap: nowrap; gap: 8px; }
+            body.fixed .blocks.run > .b1 > .links a, body.fixed .blocks.run > .b1 > .links button { flex: none; min-height: 34px; padding: 0 12px; font-size: 13px; }
+            body.fixed .blocks.run > .b1 > .next { grid-area: next; border: 0; padding: 0; font-size: 12.5px; }
+        }
         .live .status { white-space: nowrap; }
         .live .steps { flex: 1 1 360px; }
         .live .steps li { flex: 1 1 64px; }
@@ -185,6 +209,14 @@
         dialog.bcard { transition: border-color .3s ease, box-shadow .3s ease, background-color .3s ease; }
         dialog.bcard.hot { border-color: var(--accent-strong); background: #FFFBF4; box-shadow: 0 0 0 3px rgba(232, 150, 30, .18); }
         dialog.bcard.hot .bhead .label { color: var(--accent-ink); }
+        /* the number of changes a card has shown since the run started (notification bubble) */
+        .nb { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px;
+              background: var(--accent-strong); color: #fff; font: 800 11px/1 'DM Sans', sans-serif; }
+        .nb[hidden] { display: none; }
+        .nb.pop { animation: pop .35s ease; }
+        @keyframes pop { 40% { transform: scale(1.35); } }
+        .bhead .label + .nb { margin-right: auto; margin-left: 8px; }
+        .btoggle .nb { margin-left: 6px; }
         .bx { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
         .bx:hover { background: var(--soft); }
         .bigname { font-size: 26px; font-weight: 800; letter-spacing: -.01em; line-height: 1.15; }
@@ -412,7 +444,6 @@
         <div id="liveView" class="live" hidden>
             <section class="card stepper" aria-label="Committee progress">
                 <span class="status live" id="status"><i></i><span id="status-text"></span></span>
-                <button type="button" class="playbtn" id="rp-play" aria-label="Play the replay" hidden></button>
                 <ol class="steps" id="steps"></ol>
                 <span class="stats" id="stats"></span>
                 <a class="btn btn-sm btn-primary" id="see-results" href="#" hidden>See the results</a>
@@ -420,7 +451,7 @@
 
             <div class="stage">
                 <div class="blocks">
-                    <section class="card block" aria-labelledby="b1-l">
+                    <section class="card block b1" aria-labelledby="b1-l">
                         <div class="bhead"><span class="label" id="b1-l">On the table</span><span id="b1-tag"></span></div>
                         <div>
                             <div class="bigname" id="b1-name">–</div>
@@ -449,7 +480,7 @@
                             </button>
                             <dialog class="card block bcard" id="card-b2" aria-labelledby="b2-l">
                                 <div class="bhead"><span class="label" id="b2-l">Charts</span><span class="bhead-r"><button type="button" class="bx" data-close aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></span></div>
-                                <div class="sub" style="display:flex;justify-content:space-between;gap:8px"><span>Where the room stands</span><span class="small">0 ··· 10</span></div>
+                                <div class="sub" style="display:flex;justify-content:space-between;gap:8px"><span id="b2-sub">Where the room stands</span><span class="small">0 ··· 10</span></div>
                                 <div id="b2-rows" style="display:flex;flex-direction:column;gap:14px"></div>
                                 <div class="small" id="b2-mark" hidden style="display:flex;align-items:center;gap:6px"><span style="width:2px;height:12px;background:var(--ink)"></span><span id="b2-mark-t"></span></div>
                                 <div class="tiles">
@@ -501,6 +532,7 @@
             </div>
 
             <div class="card replaybar" id="replaybar" role="group" aria-label="Replay controls" hidden>
+                <button type="button" class="playbtn" id="rp-play" aria-label="Play the replay"></button>
                 <div class="seg" role="group" aria-label="Replay speed">
                     <button type="button" data-speed="1" aria-pressed="true">1×</button>
                     <button type="button" data-speed="3" aria-pressed="false">3×</button>
@@ -686,8 +718,9 @@
         /* Everything the blocks show, rebuilt from the first `n` feed lines (works live and in replay). */
         function derive(n) {
             const d = { pos: {}, start: null, round: 0, phase: 'round0', contested: [], rescue: new Set(), sitting: [],
-                speaking: null, speakingCids: [], answered: 0, cid: null, stop: null, reprompts: 0, gaston: 'wait', lastCids: [] };
+                speaking: null, speakingCids: [], answered: 0, cid: null, stop: null, reprompts: 0, gaston: 'wait', lastCids: [], actor: null };
             for (const f of S.feed.slice(0, n)) {
+                if (MEMBERS.includes(f.member)) d.actor = f.member;          // the member who acted last
                 if (typeof f.round === 'number') d.round = f.round;
                 if (f.kind === 'launch' && MEMBERS.includes(f.member) && f.round === 0 && !d.sitting.includes(f.member)) d.sitting.push(f.member);
                 if (f.kind === 'launch') {
@@ -735,7 +768,7 @@
             const maxR = live?.max_rounds || 3;
 
             // header: members
-            renderMembers(d, running && all ? live : null);
+            renderMembers();
 
             // status + stepper
             const status = $('status');
@@ -762,7 +795,6 @@
                 `${d.reprompts} re-prompt${d.reprompts === 1 ? '' : 's'}`].filter(Boolean).join(' · ');
             $('see-results').hidden = !(S.mode === 'live' && committee && all);
             const play = $('rp-play');
-            play.hidden = S.mode !== 'replay';
             $('replaybar').hidden = S.mode !== 'replay';
             play.innerHTML = S.paused
                 ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>'
@@ -781,7 +813,17 @@
 
         /* ------------------------------------------------------------------ B#2-B#4: buttons and cards */
         const CARDS = ['b2', 'b3', 'b4'];
-        const C = { run: false, shown: -1, snap: {}, hot: new Set(), quiet: false };
+        const C = { run: false, shown: -1, snap: {}, hot: new Set(), quiet: false, count: {} };
+        function bubbles(k) {                 // the card's header and its button carry the same count
+            const n = C.count[k] || 0;
+            for (const host of [card(k).querySelector('.bhead'), document.querySelector(`.btoggle[data-card="${k}"]`)]) {
+                let b = host.querySelector('.nb');
+                if (!b) { b = h('span', { class: 'nb', 'aria-label': 'changes' }); host.querySelector('.label').after(b); }
+                if (b.textContent !== String(n) && n) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+                b.textContent = n ? String(n) : ''; b.hidden = !n;
+                b.title = n ? `${n} change${n > 1 ? 's' : ''} since the start` : '';
+            }
+        }
         const card = k => $('card-' + k);
         const docked = k => card(k).open && !card(k).matches(':modal');
         function dock(k) {                             // next to B#1, no blur; never takes the focus away
@@ -804,22 +846,31 @@
            while it runs; pause stops the glow with the debate. */
         function syncCards(d) {
             const run = (S.mode === 'live' || S.mode === 'replay') && d.phase !== 'done';
-            if (run && !C.run) { C.snap = {}; C.hot.clear(); C.shown = S.shown; CARDS.forEach(dock); }
-            if (!run && C.run) { CARDS.forEach(fold); C.hot.clear(); }
+            if (run && !C.run) { C.snap = {}; C.hot.clear(); C.count = {}; C.shown = S.shown; CARDS.forEach(dock); }
+            if (!run && C.run) { CARDS.forEach(fold); C.hot.clear(); C.count = {}; }
             C.run = run;
             const stepped = S.shown !== C.shown;
             const changed = [];
+            const cid = S.focus, mine = m => d.pos[m]?.[cid];
+            const sig = {
+                b2: cid + JSON.stringify(MEMBERS.map(m => mine(m) && [mine(m).score, mine(m).verdict])),     // a score given or changed
+                b3: cid + JSON.stringify(MEMBERS.map(m => mine(m) && [mine(m).arg, mine(m).concern])),       // a new argument or concern
+                b4: cid + ['b4-checks', 'b4-career', 'b4-missing'].map(id => $(id).textContent).join('|'),    // the facts shown
+            };
             for (const k of CARDS) {
-                const t = [...card(k).children].filter(c => !c.classList.contains('racepart')).map(c => c.textContent).join('|');
-                if (C.snap[k] !== undefined && C.snap[k] !== t) changed.push(k);
-                C.snap[k] = t;
+                if (C.snap[k] !== undefined && C.snap[k] !== sig[k]) changed.push(k);
+                C.snap[k] = sig[k];
             }
-            if (run && stepped && changed.length) C.hot = new Set(changed);   // a click on a candidate is not a step
+            if (run && stepped && changed.length) {
+                C.hot = new Set(changed);                // a click on a candidate is not a step
+                for (const k of changed) C.count[k] = (C.count[k] || 0) + 1;
+            }
+            CARDS.forEach(bubbles);
             C.shown = S.shown;
             for (const k of CARDS) card(k).classList.toggle('hot', run && !S.paused && C.hot.has(k));
             syncButtons();
         }
-        function leaveRun() { CARDS.forEach(fold); C.run = false; C.hot.clear(); CARDS.forEach(k => card(k).classList.remove('hot')); syncButtons(); }
+        function leaveRun() { CARDS.forEach(fold); C.run = false; C.hot.clear(); C.count = {}; CARDS.forEach(bubbles); CARDS.forEach(k => card(k).classList.remove('hot')); syncButtons(); }
         document.querySelectorAll('.btoggle').forEach(b => b.addEventListener('click', () => {
             const k = b.dataset.card;
             fold(k);
@@ -832,30 +883,11 @@
             card(k).addEventListener('close', () => { if (!C.quiet) syncButtons(); });
         }
 
-        function renderMembers(d, live) {
-            const box = $('members'); box.replaceChildren();
-            const skipped = S.results?.committee?.skipped || live?.skipped || S.results?.live?.skipped || {};
-            const speaking = live?.speaking || d.speaking;
-            const ready = reportReady();                 // after Gaston's report: the bar opens the member reports
+        function renderMembers() {
             // one button: "Compare reports" opens the member reports (its tabs reach Hélène, Victor, Nina and Gaston)
-            if (ready) box.append(h('button', { type: 'button', class: 'member rp-all', 'aria-haspopup': 'dialog', onclick: () => openReports('all') },
+            const box = $('members'); box.replaceChildren();
+            if (reportReady()) box.append(h('button', { type: 'button', class: 'member rp-all', 'aria-haspopup': 'dialog', onclick: () => openReports('all') },
                 h('span', { class: 'avatar' }, '∑'), h('span', null, h('b', null, 'Compare reports'))));
-            return;
-            for (const m of [...MEMBERS, 'gaston']) {
-                let state, cls = 'member';
-                if (m in skipped) { state = 'Not launched'; cls += ' off'; }
-                else if (m === 'gaston') state = d.gaston === 'done' ? 'Report written' : d.gaston === 'writing' || speaking === 'gaston' ? 'Writing the report…' : 'Waits for the end';
-                else if (speaking === m) { state = d.round === 0 ? 'Reading the finalists…' : 'Answering…'; }
-                else if (!d.sitting.includes(m) && d.round === 0) state = 'Waiting';
-                else state = d.phase === 'done' ? 'Done' : 'Listening';
-                if (speaking === m) cls += ' active';
-                if (ready && !(m in skipped)) {
-                    box.append(h('button', { type: 'button', class: cls, 'aria-haspopup': 'dialog', title: `Open ${NAME[m]}'s report`, onclick: () => openReports(m) },
-                        avatar(m), h('span', null, h('b', null, NAME[m]), h('small', null, m === 'gaston' ? 'Open his notes' : 'Open report'))));
-                    continue;
-                }
-                box.append(h('span', { class: cls }, avatar(m), h('span', null, h('b', null, NAME[m]), h('small', null, state))));
-            }
         }
 
         function whyDebated(cid, d, rk) {
@@ -899,7 +931,12 @@
         function renderB2(d, rk) {
             const cid = S.focus, box = $('b2-rows'); box.replaceChildren();
             const moved = [];
-            for (const m of d.sitting) {
+            // while the debate runs: only whoever is acting; at the end (Gaston's report written): everyone
+            const running = (S.mode === 'live' || S.mode === 'replay') && d.phase !== 'done';
+            const acting = d.speaking && MEMBERS.includes(d.speaking) ? d.speaking : d.actor;
+            const shown = running && acting && d.sitting.includes(acting) ? [acting] : d.sitting;
+            $('b2-sub').textContent = shown.length === 1 && running ? `Where the room stands · ${NAME[acting]}'s turn` : 'Where the room stands';
+            for (const m of shown) {
                 const p = d.pos[m]?.[cid];
                 const before = d.start?.[m]?.[cid];
                 const row = h('div', { class: 'srow' }, h('b', { style: `color:${COLOR[m]}` }, NAME[m]));
@@ -1069,7 +1106,7 @@
         /* ------------------------------------------------------------------ finished */
         function renderDone() {
             const c = S.results.committee, rep = c.report, hd = rep.header;
-            renderMembers(derive(S.feed.length), null);
+            renderMembers();
             const conf = rep.recommendation.confidence;
             $('v-conf').className = `conf conf-${conf}`; $('v-conf').textContent = `Confidence: ${conf}`;
             $('v-text').textContent = named(rep.recommendation.text);
