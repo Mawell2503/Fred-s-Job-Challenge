@@ -10,13 +10,14 @@
         href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=JetBrains+Mono:wght@400;500&display=swap">
     <!-- The committee's own page, opened from the lobby's "3 · Committee" button (?role=R001).
            live      while the committee sits: B#1 the applicant on the table, B#2 where the room stands,
-                     B#3 the evidence, B#4 fit & red flags, "Overall charts" (the race, all 10), the report (chat, feed.json)
+                     B#3 the evidence, B#4 fit & red flags, the report (chat, feed.json); B#2 is "Charts": where
+                     the room stands + the race (all 10), the race only in the card opened by a click
            finished  Gaston's recommendation, the funnel, the top 5, who changed their mind, what is unresolved
            replay    the finished debate played back from the feed; the round button next to the status plays,
-                     pauses and replays it; 1x / 3x / 10x, "Jump to the end" and "Back to the results" sit on top
-                     of the report. "3 · Committee" in the top bar goes back to the results too.
+                     pauses and replays it; 1x / 3x / 10x and "Jump to the end" sit on top of the report.
+                     "3 · Committee" in the top bar goes back to the results.
          Live and replay fit the window (body.fixed): progress over B#1 and the buttons, the report down the
-         right. B#2-B#4 and "Overall charts" are buttons next to B#1 that open their card over a blurred page;
+         right. B#2-B#4 are buttons next to B#1 that open their card over a blurred page;
          while the debate runs the B#2-B#4 cards sit next to B#1, the one the last step changed in orange.
          The members bar is one "Compare reports" button (its tabs reach each member's report).
          Everything on screen is drawn from the feed (each line carries cid / score / from / to / arg) plus
@@ -91,16 +92,16 @@
         /* the small play button next to the status: plays, pauses, replays */
         .playbtn { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--ink); color: var(--bg); display: inline-grid; place-items: center; cursor: pointer; }
         .playbtn:hover { background: #3F3733; }
-        .bcell.wide { grid-column: 1 / -1; }
-        .bcell.wide .btoggle { min-height: 52px; padding-block: 10px; }
         /* running in the fixed view: B#1 and the three cards share the height two by two, each scrolls inside if it must */
-        body.fixed .blocks.run { height: 100%; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto; }
+        body.fixed .blocks.run { height: 100%; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
         body.fixed .blocks.run > .card, body.fixed .blocks.run .bcell { min-height: 0; }
         body.fixed .blocks.run > .card, body.fixed .blocks.run .bcell > dialog[open]:not(:modal) { overflow: auto; }
         .live .status { white-space: nowrap; }
         .live .steps { flex: 1 1 360px; }
         .live .steps li { flex: 1 1 64px; }
-        #card-b5:modal { width: min(1180px, calc(100vw - 32px)); }
+        #card-b2:modal { width: min(1180px, calc(100vw - 32px)); }
+        .racepart { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+        #card-b2:not(:modal) .racepart { display: none; }
         .notice { margin: 0; color: var(--error); }
         .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; min-width: 0; }
         .label { font: 500 11.5px var(--mono); color: var(--faint); letter-spacing: .06em; text-transform: uppercase; }
@@ -444,10 +445,11 @@
                     <div class="side" id="side">
                         <div class="bcell">
                             <button type="button" class="btoggle" data-card="b2" aria-haspopup="dialog">
-                                <span class="label">Where the room stands</span><span class="small bsum">0 ··· 10</span><svg class="bopen" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg>
+                                <span class="label">Charts</span><span class="small bsum">Room · race</span><svg class="bopen" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg>
                             </button>
                             <dialog class="card block bcard" id="card-b2" aria-labelledby="b2-l">
-                                <div class="bhead"><span class="label" id="b2-l">Where the room stands</span><span class="bhead-r"><span class="small">0 ··· 10</span><button type="button" class="bx" data-close aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></span></div>
+                                <div class="bhead"><span class="label" id="b2-l">Charts</span><span class="bhead-r"><button type="button" class="bx" data-close aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></span></div>
+                                <div class="sub" style="display:flex;justify-content:space-between;gap:8px"><span>Where the room stands</span><span class="small">0 ··· 10</span></div>
                                 <div id="b2-rows" style="display:flex;flex-direction:column;gap:14px"></div>
                                 <div class="small" id="b2-mark" hidden style="display:flex;align-items:center;gap:6px"><span style="width:2px;height:12px;background:var(--ink)"></span><span id="b2-mark-t"></span></div>
                                 <div class="tiles">
@@ -456,6 +458,15 @@
                                     <div id="b2-rank-box"><small>Rank now</small><b id="b2-rank">–</b></div>
                                 </div>
                                 <p class="small" id="b2-cut" style="margin:0;font-weight:600"></p>
+                                <!-- the race: in the card opened by a click; hidden while the card sits next to B#1 -->
+                                <div class="racepart">
+                                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+                                <h3 id="race-l" style="margin:0;font-size:16px">The race <span style="color:var(--muted);font-weight:500">· Jules's top 10, committee average</span></h3>
+                                <span class="legend"><span><b style="color:var(--helene)">H</b> Hélène</span><span><b style="color:var(--victor)">V</b> Victor</span><span><b style="color:var(--nina)">N</b> Nina</span><span><span style="display:inline-block;width:18px;height:6px;border-radius:3px;background:var(--accent);vertical-align:middle"></span> average</span></span>
+                            </div>
+                            <div class="race-scroll"><div class="race" id="race"></div></div>
+                            <p class="small" style="margin:0">The dark line under #5 is the top-5 cut. Click a name to put that candidate on the table.</p>
+                                </div>
                             </dialog>
                         </div>
 
@@ -484,19 +495,6 @@
                                 <div class="chips" id="b4-missing"></div>
                             </dialog>
                         </div>
-                        <div class="bcell wide">
-                            <button type="button" class="btoggle" data-card="b5" aria-haspopup="dialog">
-                                <span class="label">Overall charts</span><span class="small bsum">The race · top 10</span><svg class="bopen" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg>
-                            </button>
-                            <dialog class="card block bcard" id="card-b5" aria-labelledby="race-l">
-                            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-                                <h2 id="race-l" style="margin:0;font-size:18px">The race <span style="color:var(--muted);font-weight:500">· Jules's top 10, committee average</span></h2>
-                                <span class="legend"><span><b style="color:var(--helene)">H</b> Hélène</span><span><b style="color:var(--victor)">V</b> Victor</span><span><b style="color:var(--nina)">N</b> Nina</span><span><span style="display:inline-block;width:18px;height:6px;border-radius:3px;background:var(--accent);vertical-align:middle"></span> average</span><button type="button" class="bx" data-close aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></span>
-                            </div>
-                            <div class="race-scroll"><div class="race" id="race"></div></div>
-                            <p class="small" style="margin:0">The dark line under #5 is the top-5 cut. Click a name to put that candidate on the table.</p>
-                            </dialog>
-                        </div>
                     </div>
                 </div>
 
@@ -509,7 +507,6 @@
                     <button type="button" data-speed="10" aria-pressed="false">10×</button>
                 </div>
                 <button type="button" class="btn btn-sm" id="rp-end">Jump to the end</button>
-                <button type="button" class="btn btn-sm btn-dark" id="rp-close">Back to the results</button>
             </div>
             <section class="chat" aria-labelledby="chat-l">
                 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
@@ -813,7 +810,7 @@
             const stepped = S.shown !== C.shown;
             const changed = [];
             for (const k of CARDS) {
-                const t = card(k).textContent;
+                const t = [...card(k).children].filter(c => !c.classList.contains('racepart')).map(c => c.textContent).join('|');
                 if (C.snap[k] !== undefined && C.snap[k] !== t) changed.push(k);
                 C.snap[k] = t;
             }
@@ -829,7 +826,7 @@
             card(k).showModal();                       // on its own, over a blurred page; keeps updating live
             syncButtons();
         }));
-        for (const k of [...CARDS, 'b5']) {
+        for (const k of CARDS) {
             card(k).querySelector('[data-close]').addEventListener('click', () => card(k).close());
             card(k).addEventListener('click', e => { if (e.target === card(k) && card(k).matches(':modal')) card(k).close(); });
             card(k).addEventListener('close', () => { if (!C.quiet) syncButtons(); });
@@ -1394,7 +1391,6 @@
             schedule();
         }));
         $('rp-end').addEventListener('click', () => { S.shown = S.feed.length; S.paused = true; renderLive(); schedule(); });
-        $('rp-close').addEventListener('click', () => { S.evaluation = false; S.pinned = false; setFilter('all'); show('done'); });
         $('brand').addEventListener('click', e => {           // "3 · Committee": back to the results
             e.preventDefault();
             if (S.mode === 'none') return;
