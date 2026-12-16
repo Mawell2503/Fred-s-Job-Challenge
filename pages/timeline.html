@@ -644,6 +644,16 @@
         }
         const count = n => Number(n || 0).toLocaleString();
         const plural = (n, one, many = one + 's') => `${count(n)} ${n === 1 ? one : many}`;
+        // what an applicant applied for, towards this role: badge text + style ('' when not shown)
+        function appLabel(l) {
+            if (!l || results?.role?.scope === 'direct') return null;     // direct only: everyone applied for it
+            if (l.kind === 'this') return { text: 'Applied for this role', cls: 'this' };
+            if (l.kind === 'open') return { text: 'Open application', cls: 'open' };
+            if (l.kind === 'batch') return { text: `Uploaded · ${l.batch}`, cls: 'batch' };
+            return { text: `Applied for ${(l.roles || []).join(', ') || 'another role'}`, cls: 'other' };
+        }
+        const appBadge = l => { const b = appLabel(l); return b ? h('span', { class: `app-badge ${b.cls}`, text: b.text }) : ''; };
+
         // ---------------- state ----------------
         let roles = [], roleId = null, results = null, pollTimer = null, lastNow = null;
         let runError = '', runStarting = false;    // the timeline's "Run full pipeline" button
