@@ -10,11 +10,14 @@
         href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=JetBrains+Mono:wght@400;500&display=swap">
     <!-- The committee's own page, opened from the lobby's "3 · Committee" button (?role=R001).
            live      while the committee sits: B#1 the applicant on the table, B#2 where the room stands,
-                     B#3 the evidence, B#4 fit & red flags, the chat (feed.json), the race (all 10)
+                     B#3 the evidence, B#4 fit & red flags, "Overall charts" (the race, all 10), the report (chat, feed.json)
            finished  Gaston's recommendation, the funnel, the top 5, who changed their mind, what is unresolved
-           replay    the finished debate played back from the feed, at 1x / 3x / 10x
-         B#2-B#4 are buttons next to B#1 that open their card over a blurred page; while the debate runs
-         (live or replay) the three cards sit next to B#1, the one the last step changed in orange.
+           replay    the finished debate played back from the feed; the round button next to the status plays,
+                     pauses and replays it. "3 · Committee" in the top bar goes back to the results.
+         Live and replay fit the window (body.fixed): progress over B#1 and the buttons, the report down the
+         right. B#2-B#4 and "Overall charts" are buttons next to B#1 that open their card over a blurred page;
+         while the debate runs the B#2-B#4 cards sit next to B#1, the one the last step changed in orange.
+         The members bar is one "Compare reports" button (its tabs reach each member's report).
          Everything on screen is drawn from the feed (each line carries cid / score / from / to / arg) plus
          live.json (each finalist's facts: name, Nina's checks, Victor's timeline, what is missing). -->
     <style>
@@ -58,9 +61,38 @@
         .who { font-size: 13px; color: var(--muted); }
         main { flex: 1; width: 100%; max-width: 1440px; margin: 0 auto; padding: 24px 32px 48px; display: flex; flex-direction: column; gap: 20px; }
         .kicker { font: 500 12px var(--mono); color: var(--faint); letter-spacing: .06em; text-transform: uppercase; }
-        h1 { margin: 4px 0 0; font-size: 34px; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; }
         h2 { margin: 0; font-size: 18px; font-weight: 800; }
-        .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+        .head { display: flex; align-items: center; justify-content: flex-start; gap: 16px; flex-wrap: wrap; }
+        a.brand { text-decoration: none; }
+        a.brand:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+        /* the debate view fits the window: no page scroll. Left: the progress bar over B#1 and the cards;
+           right: the report (chat) from top to bottom. Narrow screens stack and scroll as before. */
+        body.fixed { height: 100vh; min-height: 0; overflow: hidden; }
+        body.fixed main { min-height: 0; padding-bottom: 20px; }
+        .live { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 400px); grid-template-rows: auto minmax(0, 1fr); gap: 20px; flex: 1; min-height: 0; }
+        .live > .stepper { grid-column: 1; grid-row: 1; padding: 14px 18px; }
+        .live > .stage { grid-column: 1; grid-row: 2; min-height: 0; overflow: auto; display: block; }
+        .live > .chat { grid-column: 2; grid-row: 1 / span 2; height: auto; max-height: none; min-height: 0; }
+        @media (max-width: 1000px) {
+            body.fixed { height: auto; overflow: visible; }
+            .live { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+            .live > .stepper, .live > .stage, .live > .chat { grid-column: 1; grid-row: auto; }
+            .live > .chat { height: 640px; }
+        }
+        /* the small play button next to the status: plays, pauses, replays */
+        .playbtn { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--ink); color: var(--bg); display: inline-grid; place-items: center; cursor: pointer; }
+        .playbtn:hover { background: #3F3733; }
+        .bcell.wide { grid-column: 1 / -1; }
+        .bcell.wide .btoggle { min-height: 52px; padding-block: 10px; }
+        /* running in the fixed view: B#1 and the three cards share the height two by two, each scrolls inside if it must */
+        body.fixed .blocks.run { height: 100%; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto; }
+        body.fixed .blocks.run > .card, body.fixed .blocks.run .bcell { min-height: 0; }
+        body.fixed .blocks.run > .card, body.fixed .blocks.run .bcell > dialog[open]:not(:modal) { overflow: auto; }
+        .live .status { white-space: nowrap; }
+        .live .steps { flex: 1 1 360px; }
+        .live .steps li { flex: 1 1 64px; }
+        #card-b5:modal { width: min(1180px, calc(100vw - 32px)); }
         .notice { margin: 0; color: var(--error); }
         .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; min-width: 0; }
         .label { font: 500 11.5px var(--mono); color: var(--faint); letter-spacing: .06em; text-transform: uppercase; }
@@ -108,7 +140,6 @@
         .steps li.now::before { background: var(--accent); }
         .steps li.skip { text-decoration: line-through; }
         .stats { font: 400 12px var(--mono); color: var(--muted); }
-        .replaybar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; width: 100%; border-top: 1px solid var(--line); padding-top: 12px; }
         .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 99px; overflow: hidden; }
         .seg button { min-height: 36px; padding: 0 12px; border: 0; background: var(--card); font: 700 13px 'DM Sans', sans-serif; cursor: pointer; color: var(--ink); }
         .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
@@ -329,7 +360,7 @@
         .dfoot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 26px; border-top: 1px solid var(--line); background: var(--card); flex-wrap: wrap; }
 
         @media (max-width: 700px) {
-            .topbar { padding: 12px 16px; } main { padding: 20px 16px; } h1 { font-size: 28px; } .sep { display: none; }
+            .topbar { padding: 12px 16px; } main { padding: 20px 16px; } .sep { display: none; }
             .chat { height: 620px; } .mrow { grid-template-columns: 1fr 1fr; } .dbody, .dhead, .dfoot { padding-left: 16px; padding-right: 16px; }
             .answers li { grid-template-columns: 1fr; gap: 2px; }
         }
@@ -344,7 +375,7 @@
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
             Lobby
         </a>
-        <span class="brand">Committee</span>
+        <a class="brand" id="brand" href="#" title="The committee's results">3 · Committee</a>
         <span class="sep" aria-hidden="true">/</span>
         <span class="role" id="role"></span>
         <span class="grow"></span>
@@ -353,10 +384,6 @@
 
     <main>
         <div class="head">
-            <div>
-                <div class="kicker">Hélène · Victor · Nina · Gaston</div>
-                <h1>3 · Committee</h1>
-            </div>
             <div class="members" id="members" aria-label="Committee members"></div>
         </div>
         <p class="notice" id="notice" role="alert" hidden></p>
@@ -373,23 +400,13 @@
         </section>
 
         <!-- ================= LIVE / REPLAY ================= -->
-        <div id="liveView" hidden style="display:flex;flex-direction:column;gap:20px">
+        <div id="liveView" class="live" hidden>
             <section class="card stepper" aria-label="Committee progress">
                 <span class="status live" id="status"><i></i><span id="status-text"></span></span>
+                <button type="button" class="playbtn" id="rp-play" aria-label="Play the replay" hidden></button>
                 <ol class="steps" id="steps"></ol>
                 <span class="stats" id="stats"></span>
                 <a class="btn btn-sm btn-primary" id="see-results" href="#" hidden>See the results</a>
-                <div class="replaybar" id="replaybar" hidden>
-                    <button type="button" class="btn btn-sm" id="rp-play">Pause</button>
-                    <div class="seg" role="group" aria-label="Replay speed">
-                        <button type="button" data-speed="1" aria-pressed="true">1×</button>
-                        <button type="button" data-speed="3" aria-pressed="false">3×</button>
-                        <button type="button" data-speed="10" aria-pressed="false">10×</button>
-                    </div>
-                    <button type="button" class="btn btn-sm" id="rp-end">Jump to the end</button>
-                    <span class="grow"></span>
-                    <button type="button" class="btn btn-sm btn-dark" id="rp-close">Back to the results</button>
-                </div>
             </section>
 
             <div class="stage">
@@ -459,31 +476,36 @@
                                 <div class="chips" id="b4-missing"></div>
                             </dialog>
                         </div>
+                        <div class="bcell wide">
+                            <button type="button" class="btoggle" data-card="b5" aria-haspopup="dialog">
+                                <span class="label">Overall charts</span><span class="small bsum">The race · top 10</span><svg class="bopen" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg>
+                            </button>
+                            <dialog class="card block bcard" id="card-b5" aria-labelledby="race-l">
+                            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+                                <h2 id="race-l" style="margin:0;font-size:18px">The race <span style="color:var(--muted);font-weight:500">· Jules's top 10, committee average</span></h2>
+                                <span class="legend"><span><b style="color:var(--helene)">H</b> Hélène</span><span><b style="color:var(--victor)">V</b> Victor</span><span><b style="color:var(--nina)">N</b> Nina</span><span><span style="display:inline-block;width:18px;height:6px;border-radius:3px;background:var(--accent);vertical-align:middle"></span> average</span><button type="button" class="bx" data-close aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></span>
+                            </div>
+                            <div class="race-scroll"><div class="race" id="race"></div></div>
+                            <p class="small" style="margin:0">The dark line under #5 is the top-5 cut. Click a name to put that candidate on the table.</p>
+                            </dialog>
+                        </div>
                     </div>
                 </div>
 
-                <section class="chat" aria-labelledby="chat-l">
-                    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
-                        <h2 id="chat-l"></h2>
-                        <span class="about" id="chat-about"></span>
-                    </div>
-                    <div class="filters" role="group" aria-label="Show">
-                        <button type="button" data-filter="all" aria-pressed="true">Everything</button>
-                        <button type="button" data-filter="cid" aria-pressed="false">This applicant</button>
-                        <button type="button" data-filter="moves" aria-pressed="false">Score changes</button>
-                    </div>
-                    <ol class="feed" id="feed" aria-live="polite"></ol>
-                    <div class="typing" id="typing"></div>
-                </section>
             </div>
 
-            <section class="card" aria-labelledby="race-l" style="display:flex;flex-direction:column;gap:10px">
-                <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px">
-                    <h2 id="race-l">The race <span style="color:var(--muted);font-weight:500">· Jules's top 10, committee average</span></h2>
-                    <span class="legend"><span><b style="color:var(--helene)">H</b> Hélène</span><span><b style="color:var(--victor)">V</b> Victor</span><span><b style="color:var(--nina)">N</b> Nina</span><span><span style="display:inline-block;width:18px;height:6px;border-radius:3px;background:var(--accent);vertical-align:middle"></span> average</span></span>
+            <section class="chat" aria-labelledby="chat-l">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
+                    <h2 id="chat-l"></h2>
+                    <span class="about" id="chat-about"></span>
                 </div>
-                <div class="race-scroll"><div class="race" id="race"></div></div>
-                <p class="small" style="margin:0">The dark line under #5 is the top-5 cut. Click a name to put that candidate in the blocks above.</p>
+                <div class="filters" role="group" aria-label="Show">
+                    <button type="button" data-filter="all" aria-pressed="true">Everything</button>
+                    <button type="button" data-filter="cid" aria-pressed="false">This applicant</button>
+                    <button type="button" data-filter="moves" aria-pressed="false">Score changes</button>
+                </div>
+                <ol class="feed" id="feed" aria-live="polite"></ol>
+                <div class="typing" id="typing"></div>
             </section>
         </div>
 
@@ -725,8 +747,13 @@
                 calls !== undefined ? `${calls} AI call${calls === 1 ? '' : 's'}` : null,
                 `${d.reprompts} re-prompt${d.reprompts === 1 ? '' : 's'}`].filter(Boolean).join(' · ');
             $('see-results').hidden = !(S.mode === 'live' && committee && all);
-            $('replaybar').hidden = S.mode !== 'replay';
-            $('rp-play').textContent = S.paused ? (all ? 'Replay again' : 'Play') : 'Pause';
+            const play = $('rp-play');
+            play.hidden = S.mode !== 'replay';
+            play.innerHTML = S.paused
+                ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>'
+                : '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+            play.setAttribute('aria-label', S.paused ? (all ? 'Replay the debate' : 'Play') : 'Pause');
+            play.title = play.getAttribute('aria-label');
 
             renderB1(d, rk);
             renderB2(d, rk);
@@ -784,7 +811,7 @@
             card(k).showModal();                       // on its own, over a blurred page; keeps updating live
             syncButtons();
         }));
-        for (const k of CARDS) {
+        for (const k of [...CARDS, 'b5']) {
             card(k).querySelector('[data-close]').addEventListener('click', () => card(k).close());
             card(k).addEventListener('click', e => { if (e.target === card(k) && card(k).matches(':modal')) card(k).close(); });
             card(k).addEventListener('close', () => { if (!C.quiet) syncButtons(); });
@@ -795,8 +822,10 @@
             const skipped = S.results?.committee?.skipped || live?.skipped || S.results?.live?.skipped || {};
             const speaking = live?.speaking || d.speaking;
             const ready = reportReady();                 // after Gaston's report: the bar opens the member reports
+            // one button: "Compare reports" opens the member reports (its tabs reach Hélène, Victor, Nina and Gaston)
             if (ready) box.append(h('button', { type: 'button', class: 'member rp-all', 'aria-haspopup': 'dialog', onclick: () => openReports('all') },
-                h('span', { class: 'avatar' }, '∑'), h('span', null, h('b', null, 'All'), h('small', null, 'Compare reports'))));
+                h('span', { class: 'avatar' }, '∑'), h('span', null, h('b', null, 'Compare reports'))));
+            return;
             for (const m of [...MEMBERS, 'gaston']) {
                 let state, cls = 'member';
                 if (m in skipped) { state = 'Not launched'; cls += ' off'; }
@@ -1336,23 +1365,22 @@
             document.querySelectorAll('.filters button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.filter === f)));
         }
         document.querySelectorAll('.filters button').forEach(b => b.addEventListener('click', () => { setFilter(b.dataset.filter); renderLive(); }));
-        document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
-            S.speed = Number(b.dataset.speed);
-            document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-            schedule();
-        }));
         $('rp-play').addEventListener('click', () => {
             if (S.shown >= S.feed.length) { S.shown = 0; S.paused = false; }
             else S.paused = !S.paused;
             renderLive(); schedule();
         });
-        $('rp-end').addEventListener('click', () => { S.shown = S.feed.length; S.paused = true; renderLive(); schedule(); });
-        $('rp-close').addEventListener('click', () => { S.evaluation = false; S.pinned = false; setFilter('all'); show('done'); });
+        $('brand').addEventListener('click', e => {           // "3 · Committee": back to the results
+            e.preventDefault();
+            if (S.mode === 'none') return;
+            S.evaluation = false; S.pinned = false; setFilter('all'); show('done');
+        });
         $('v-replay').addEventListener('click', () => { S.evaluation = false; S.shown = 0; S.paused = false; S.pinned = false; S.stick = true; show('replay'); });
         $('see-results').addEventListener('click', e => { e.preventDefault(); show('done'); });
 
         function show(mode) {
             S.mode = mode;
+            document.body.classList.toggle('fixed', mode === 'live' || mode === 'replay');
             $('waiting').hidden = mode !== 'none';
             $('liveView').hidden = !(mode === 'live' || mode === 'replay');
             $('doneView').hidden = mode !== 'done';
