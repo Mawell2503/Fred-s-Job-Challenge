@@ -11,7 +11,9 @@
     <!-- The committee's own page, opened from the lobby's "3 · Committee" button (?role=R001).
            live      while the committee sits: B#1 the applicant on the table, B#2 where the room stands,
                      B#3 the evidence, B#4 fit & red flags, the report (chat, feed.json); B#2 is "Charts": where
-                     the room stands + the race (all 10), the race only in the card opened by a click
+                     the room stands (while it runs only the member acting, all three at the end) + the race
+                     (all 10), the race only in the card opened by a click. While it runs, B#1 is a short strip
+                     across the top that never scrolls, and the three cards sit side by side under it
            finished  Gaston's recommendation, the funnel, the top 5, who changed their mind, what is unresolved
            replay    the finished debate played back from the feed; the round button next to the status plays,
                      pauses and replays it; 1x / 3x / 10x and "Jump to the end" sit on top of the report.
@@ -96,6 +98,25 @@
         body.fixed .blocks.run { height: 100%; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
         body.fixed .blocks.run > .card, body.fixed .blocks.run .bcell { min-height: 0; }
         body.fixed .blocks.run > .card, body.fixed .blocks.run .bcell > dialog[open]:not(:modal) { overflow: auto; }
+        /* while the debate runs: "On the table" is a short, quiet strip (it opens nothing) that never scrolls,
+           and the three cards share the rest of the height, side by side */
+        @media (min-width: 1001px) {
+            body.fixed .blocks.run { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr); }
+            body.fixed .blocks.run > .b1 {
+                grid-column: 1 / -1; overflow: hidden; display: grid; gap: 4px 20px; align-items: center; padding: 12px 18px;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto;
+                grid-template-areas: "head head links" "name chips links" "why next links";
+                background: var(--soft); border: 1px dashed var(--line-strong); box-shadow: none;
+            }
+            body.fixed .blocks.run > .b1 > .bhead { grid-area: head; }
+            body.fixed .blocks.run > .b1 > div:nth-child(2) { grid-area: name; min-width: 0; }
+            body.fixed .blocks.run > .b1 .bigname { font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            body.fixed .blocks.run > .b1 > #b1-chips { grid-area: chips; }
+            body.fixed .blocks.run > .b1 > #b1-why { grid-area: why; }
+            body.fixed .blocks.run > .b1 > .links { grid-area: links; flex-direction: column; margin: 0; }
+            body.fixed .blocks.run > .b1 > .links a, body.fixed .blocks.run > .b1 > .links button { flex: none; min-height: 36px; padding: 0 14px; }
+            body.fixed .blocks.run > .b1 > .next { grid-area: next; border: 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        }
         .live .status { white-space: nowrap; }
         .live .steps { flex: 1 1 360px; }
         .live .steps li { flex: 1 1 64px; }
@@ -420,7 +441,7 @@
 
             <div class="stage">
                 <div class="blocks">
-                    <section class="card block" aria-labelledby="b1-l">
+                    <section class="card block b1" aria-labelledby="b1-l">
                         <div class="bhead"><span class="label" id="b1-l">On the table</span><span id="b1-tag"></span></div>
                         <div>
                             <div class="bigname" id="b1-name">–</div>
@@ -449,7 +470,7 @@
                             </button>
                             <dialog class="card block bcard" id="card-b2" aria-labelledby="b2-l">
                                 <div class="bhead"><span class="label" id="b2-l">Charts</span><span class="bhead-r"><button type="button" class="bx" data-close aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></span></div>
-                                <div class="sub" style="display:flex;justify-content:space-between;gap:8px"><span>Where the room stands</span><span class="small">0 ··· 10</span></div>
+                                <div class="sub" style="display:flex;justify-content:space-between;gap:8px"><span id="b2-sub">Where the room stands</span><span class="small">0 ··· 10</span></div>
                                 <div id="b2-rows" style="display:flex;flex-direction:column;gap:14px"></div>
                                 <div class="small" id="b2-mark" hidden style="display:flex;align-items:center;gap:6px"><span style="width:2px;height:12px;background:var(--ink)"></span><span id="b2-mark-t"></span></div>
                                 <div class="tiles">
@@ -686,8 +707,9 @@
         /* Everything the blocks show, rebuilt from the first `n` feed lines (works live and in replay). */
         function derive(n) {
             const d = { pos: {}, start: null, round: 0, phase: 'round0', contested: [], rescue: new Set(), sitting: [],
-                speaking: null, speakingCids: [], answered: 0, cid: null, stop: null, reprompts: 0, gaston: 'wait', lastCids: [] };
+                speaking: null, speakingCids: [], answered: 0, cid: null, stop: null, reprompts: 0, gaston: 'wait', lastCids: [], actor: null };
             for (const f of S.feed.slice(0, n)) {
+                if (MEMBERS.includes(f.member)) d.actor = f.member;          // the member who acted last
                 if (typeof f.round === 'number') d.round = f.round;
                 if (f.kind === 'launch' && MEMBERS.includes(f.member) && f.round === 0 && !d.sitting.includes(f.member)) d.sitting.push(f.member);
                 if (f.kind === 'launch') {
@@ -899,7 +921,12 @@
         function renderB2(d, rk) {
             const cid = S.focus, box = $('b2-rows'); box.replaceChildren();
             const moved = [];
-            for (const m of d.sitting) {
+            // while the debate runs: only whoever is acting; at the end (Gaston's report written): everyone
+            const running = (S.mode === 'live' || S.mode === 'replay') && d.phase !== 'done';
+            const acting = d.speaking && MEMBERS.includes(d.speaking) ? d.speaking : d.actor;
+            const shown = running && acting && d.sitting.includes(acting) ? [acting] : d.sitting;
+            $('b2-sub').textContent = shown.length === 1 && running ? `Where the room stands · ${NAME[acting]}'s turn` : 'Where the room stands';
+            for (const m of shown) {
                 const p = d.pos[m]?.[cid];
                 const before = d.start?.[m]?.[cid];
                 const row = h('div', { class: 'srow' }, h('b', { style: `color:${COLOR[m]}` }, NAME[m]));

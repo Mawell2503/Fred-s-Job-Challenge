@@ -237,8 +237,9 @@ poll and show a live progress indicator while an agent runs in the background.
   new batch + upload, the weekly question, and the "Only these batches" choice of who a role runs on); the lobby
   shows the weekly question too.
   `committee.html` (opened by "3 · Committee": the live debate drawn from `feed.json` + `live.json` with
-  B#1 on the table / B#2 "Charts" (where the room stands, plus the race of all 10 in the card opened by a click; the
-  race is hidden while the card sits next to B#1) / B#3 evidence / B#4 fit & red flags, and the report (chat). Live and replay fit the window with no page scroll (`body.fixed`; stacks under
+  B#1 on the table (while it runs: a short quiet strip across the top that never scrolls, the three cards side by side
+  under it) / B#2 "Charts" (where the room stands: while it runs only the member acting (`d.actor`), all three once
+  Gaston's report is written; plus the race of all 10 in the card opened by a click, hidden while the card sits next to B#1) / B#3 evidence / B#4 fit & red flags, and the report (chat). Live and replay fit the window with no page scroll (`body.fixed`; stacks under
   1000 px): the progress card over B#1 and the buttons, the report down the right. The replay is played, paused and
   replayed by the round button next to the status; in replay, 1× / 3× / 10× and "Jump to the end" sit on top of
   the report (`#replaybar`, same row as the progress card); "3 · Committee" in the top bar goes back to the results; the members bar is one "Compare reports" button. B#2-B#4 are
