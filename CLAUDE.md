@@ -226,7 +226,8 @@ poll and show a live progress indicator while an agent runs in the background.
 - **Admin vs. applicant separation**: `index.html` is the only page applicants see (role picker +
   upload form, public `/api/apply`, public `/api/roles`). Everything else — `pages/adminlobby.html`,
   `pages/timeline.html`, `pages/roles.html`, `pages/committee.html`, and all `/api/admin/*` routes — requires a logged-in admin session.
-- **Admin pages**: `adminlobby.html` (top 10 / top 5 board; a "Timeline" button opens `timeline.html?role=`),
+- **Admin pages**: `adminlobby.html` (one screen: "Top 5" on the left and #6-#10 with their main reason on the right once the
+  committee has chosen, Jules's "Top 10" before; "Timeline" (`timeline.html?role=`) and "3 · Committee" at the top right),
   `timeline.html` (the live timeline of one role: "Run full pipeline" on the rail; the "Applications in",
   "Job & criteria" and "Practical requirements" steps are buttons that open `<dialog>` cards over a blurred
   page; under "Back to the lobby" and "Edit pipeline", "Stop & reset" / "Reset timeline" asks for confirmation then
