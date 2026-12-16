@@ -240,12 +240,14 @@ poll and show a live progress indicator while an agent runs in the background.
   B#1 on the table (while it runs: a short quiet strip across the top that never scrolls, the three cards side by side
   under it) / B#2 "Charts" (where the room stands: while it runs only the member acting (`d.actor`), all three once
   Gaston's report is written; plus the race of all 10 in the card opened by a click, hidden while the card sits next to B#1) / B#3 evidence / B#4 fit & red flags, and the report (chat). Live and replay fit the window with no page scroll (`body.fixed`; stacks under
-  1000 px): the progress card over B#1 and the buttons, the report down the right. The replay is played, paused and
-  replayed by the round button next to the status; in replay, 1× / 3× / 10× and "Jump to the end" sit on top of
-  the report (`#replaybar`, same row as the progress card); "3 · Committee" in the top bar goes back to the results; the members bar is one "Compare reports" button. B#2-B#4 are
+  1000 px): the progress card over B#1 and the buttons, the report down the right. In replay, the replay bar on top of the
+  report (`#replaybar`, same row as the progress card) holds the round play/pause/replay button, 1× / 3× / 10× and
+  "Jump to the end"; "3 · Committee" in the top bar goes back to the results; the members bar is one "Compare reports" button. B#2-B#4 are
   `<dialog>` cards with a button each next to B#1: a click opens the card over a blurred page (`showModal`); while
   the debate runs, live or replay (`syncCards`), all three sit next to B#1 (`show()`), the one the last feed line
-  changed glows orange, a card closed by the user stays a button until the run ends, and pause freezes it all; then the results
+  changed glows orange and its numbered bubble (`.nb`, `C.count`) counts the real changes it showed since the run
+  started (Charts: a score given or changed; evidence: a new argument or concern; fit: its facts; a new candidate on
+  the table counts for all three), a card closed by the user stays a button until the run ends, and pause freezes it all; then the results
   and a replay; once Gaston's report exists "Compare reports" opens each member's report on a
   finalist, round by round, in a dialog: All (default) · Hélène · Victor · Nina · Gaston), `report.html` (Gaston's report).
   The criteria, CV-section and practical-requirement editors live once in `pages/admin-forms.js`
